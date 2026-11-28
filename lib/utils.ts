@@ -14,7 +14,7 @@ export function slugify(input: string) {
     .replace(/-+/g, "-");
 }
 
-export function withRef(url: string | undefined, ref = "best-tools") {
+export function withRef(url: string | undefined, ref = "mydir.tancosmas") {
   if (!url) return "#"
   return `${url}${url.includes("?") ? "&" : "?"}ref=${ref}`
 }

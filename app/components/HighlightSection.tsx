@@ -1,5 +1,6 @@
 import type { Highlight } from "@/lib/types";
 import Image from "next/image";
+import { withRef } from "@/lib/utils";
 
 export default function HighlightSection({ highlights }: { highlights: Highlight[] }) {
   if (highlights.length === 0) return null;
@@ -26,9 +27,7 @@ export default function HighlightSection({ highlights }: { highlights: Highlight
               if (!item.library) return null;
               const lib = item.library;
               const imgSrc = lib.og_image_url || lib.favicon_url || "/next.svg";
-              const externalUrl = lib.website_url?.includes("?")
-                ? `${lib.website_url}&ref=cosudirectory`
-                : `${lib.website_url || "#"}?ref=cosudirectory`;
+              const externalUrl = withRef(lib.website_url ?? undefined);
 
               return (
                 <a

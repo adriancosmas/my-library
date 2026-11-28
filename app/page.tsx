@@ -3,11 +3,13 @@ import { Suspense } from "react";
 import LibraryGrid from "./components/LibraryGrid";
 import HighlightSection from "./components/HighlightSection";
 import GithubRepoSection from "./components/GithubRepoSection";
+import WebsiteInspirationSection from "./components/WebsiteInspirationSection";
+import { getWebsiteInspirations } from "@/lib/websiteInspirations";
 import { getGithubRepos, GITHUB_FRAMEWORK } from "@/lib/githubRepos";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { SAMPLE_LIBRARIES } from "@/lib/sampleData";
 import { getHighlights } from "@/lib/highlights";
-import { mapLibrary } from "@/lib/libraries";
+import { mapLibrary, tagToParam } from "@/lib/libraries";
 import SortSelect from "./components/SortSelect";
 import { ViewSwitch } from "./components/PrefToggles";
 import type { Metadata } from "next";
@@ -67,6 +69,7 @@ export default async function Home({
   const highlightsPromise = getHighlights();
   const showBrowse = !savedView && filters.github !== "1";
   const githubPromise = getGithubRepos();
+  const inspirationPromise = getWebsiteInspirations();
 
   let libraries: Library[] = [];
   let totalCount: number | null = null;
@@ -87,8 +90,7 @@ export default async function Home({
     let query = client
       .from("library_with_tags")
       .select("*")
-      .neq("framework", GITHUB_FRAMEWORK)
-      ;
+      .neq("framework", GITHUB_FRAMEWORK);
     if (filters.q) query = query.ilike("name", `%${filters.q}%`);
     if (filters.framework) query = query.eq("framework", filters.framework);
     query = applySort(query, filters.sort);
@@ -223,6 +225,12 @@ export default async function Home({
       [r.name, r.github_author, r.description].some((v) => v?.toLowerCase().includes(needle))
     );
   }
+  const inspiration = await inspirationPromise;
+  // A tag filter narrows every section: repos keep only those carrying the tag.
+  if (github && filters.tag) {
+    const wanted = tagToParam(filters.tag);
+    github.repos = github.repos.filter((r) => (r.tags ?? []).some((t) => tagToParam(t) === wanted));
+  }
   const githubParams = new URLSearchParams();
   for (const [k, v] of Object.entries(filters)) if (typeof v === "string" && v) githubParams.set(k, v);
   const githubGpage = Number(filters.gpage);
@@ -275,6 +283,7 @@ export default async function Home({
 
         {!savedView && !githubView && <HighlightSection highlights={highlights} />}
 
+        <div data-content={savedView ? undefined : "tools"}>
         {showBrowse && (
           <div className="mt-6 flex items-center justify-end gap-3">
             <SortSelect value={filters.sort} />
@@ -282,7 +291,7 @@ export default async function Home({
           </div>
         )}
 
-        {!githubView && <Suspense fallback={null}><LibraryGrid libraries={libraries} repos={github?.repos ?? []} /></Suspense>}
+        {!githubView && <Suspense fallback={null}><LibraryGrid libraries={libraries} repos={github?.repos ?? []} websites={inspiration} /></Suspense>}
 
         {!savedView && !githubView ? (
         <div className="mt-10">
@@ -319,8 +328,10 @@ export default async function Home({
           </Pagination>
         </div>
         ) : null}
+        </div>
 
-        {github && !savedView && (
+        {github && !savedView && !(filters.tag && github.repos.length === 0) && (
+          <div data-content={githubView ? undefined : "github"}>
           <GithubRepoSection
             repos={github.repos}
             error={github.error}
@@ -328,7 +339,10 @@ export default async function Home({
             sub={filters.sub}
             params={githubParams}
           />
+          </div>
         )}
+
+        {!savedView && !githubView && !filters.tag && <div data-content="websites"><WebsiteInspirationSection items={inspiration} /></div>}
       </div>
     </div>
   );

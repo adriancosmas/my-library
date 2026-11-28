@@ -5,6 +5,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
+### Added
+- Settings > Content: show or hide Tools, GitHub and Websites on the home page.
+- Website Inspiration section below GitHub repositories: screenshot cards from the `website_inspirations` table with their own `website_tags`, linking out to each site.
+
+### Changed
+- Outbound links carry `ref=mydir.tancosmas` (was `best-tools` and `cosudirectory`).
+- Saved page and share links include bookmarked websites, with a Website Inspiration section and a Websites filter.
+- Picking a tag in the sidebar narrows the whole page: GitHub repositories show only those with the tag, and the Website Inspiration section hides.
+
 ## [0.2.1] - 2026-11-27
 
 ### Fixed

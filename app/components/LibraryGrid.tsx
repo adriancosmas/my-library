@@ -7,21 +7,22 @@ import { useState, useSyncExternalStore } from "react"
 import { toast } from "sonner"
 import LibraryCard from "./LibraryCard"
 import GithubRepoCard from "./GithubRepoCard"
+import WebsiteInspirationCard from "./WebsiteInspirationCard"
 import EmptyState from "./EmptyState"
 import { ViewSwitch } from "./PrefToggles"
 import { useSavedTools } from "@/lib/useSavedTools"
 import { repoGroup } from "@/lib/githubRepos"
 import { ui } from "@/lib/ui"
 import { encodeShareList, shareListMatcher } from "@/lib/shareCode"
-import type { GithubRepo, Library } from "@/lib/types"
+import type { GithubRepo, Library, WebsiteInspiration } from "@/lib/types"
 
-type Kind = "all" | "tools" | "repos"
+type Kind = "all" | "tools" | "repos" | "websites"
 
 const subscribe = () => () => {}
 
 const repoTags = (r: GithubRepo) => (r.tags?.length ? r.tags : [repoGroup(r)])
 
-export default function LibraryGrid({ libraries, repos = [] }: { libraries: Library[]; repos?: GithubRepo[] }) {
+export default function LibraryGrid({ libraries, repos = [], websites = [] }: { libraries: Library[]; repos?: GithubRepo[]; websites?: WebsiteInspiration[] }) {
   const searchParams = useSearchParams()
   const { saved, saveMany } = useSavedTools()
   const mounted = useSyncExternalStore(subscribe, () => true, () => false)
@@ -48,16 +49,23 @@ export default function LibraryGrid({ libraries, repos = [] }: { libraries: Libr
       : mounted
         ? repos.filter((r) => saved.includes(r.id))
         : []
-  const savedTotal = savedLibs.length + savedRepos.length
+  const savedSites = !showSaved
+    ? []
+    : isShared
+      ? websites.filter((w) => inSharedList(w.slug))
+      : mounted
+        ? websites.filter((w) => saved.includes(w.id))
+        : []
+  const savedTotal = savedLibs.length + savedRepos.length + savedSites.length
 
-  const categories = [...new Set([...savedLibs.flatMap((l) => l.tags), ...savedRepos.flatMap(repoTags)])].sort((a, b) =>
+  const categories = [...new Set([...savedLibs.flatMap((l) => l.tags), ...savedRepos.flatMap(repoTags), ...savedSites.flatMap((w) => w.tags)])].sort((a, b) =>
     a.localeCompare(b),
   )
 
   const needle = text.trim().toLowerCase()
   const filtered = !showSaved
     ? libraries
-    : kind === "repos"
+    : kind === "repos" || kind === "websites"
       ? []
       : savedLibs.filter(
           (l) =>
@@ -65,18 +73,24 @@ export default function LibraryGrid({ libraries, repos = [] }: { libraries: Libr
             (!needle || [l.name, l.description].some((v) => v?.toLowerCase().includes(needle))),
         )
   const filteredRepos =
-    kind === "tools"
+    kind === "tools" || kind === "websites"
       ? []
       : savedRepos.filter(
           (r) =>
             (!category || repoTags(r).includes(category)) &&
             (!needle || [r.name, r.github_author, r.description].some((v) => v?.toLowerCase().includes(needle))),
         )
-  const total = filtered.length + filteredRepos.length
+  const filteredSites =
+    kind === "tools" || kind === "repos"
+      ? []
+      : savedSites.filter(
+          (w) => (!category || w.tags.includes(category)) && (!needle || w.name.toLowerCase().includes(needle)),
+        )
+  const total = filtered.length + filteredRepos.length + filteredSites.length
   const hasFilter = Boolean(needle || category || kind !== "all")
 
   const share = async () => {
-    const code = encodeShareList([...savedLibs, ...savedRepos].map((l) => l.slug))
+    const code = encodeShareList([...savedLibs, ...savedRepos, ...savedSites].map((l) => l.slug))
     const url = `${window.location.origin}/?list=${code}`
     try {
       await navigator.clipboard.writeText(url)
@@ -103,7 +117,7 @@ export default function LibraryGrid({ libraries, repos = [] }: { libraries: Libr
                 <button
                   className={ui.button}
                   onClick={() => {
-                    saveMany([...savedLibs, ...savedRepos].map((l) => l.id))
+                    saveMany([...savedLibs, ...savedRepos, ...savedSites].map((l) => l.id))
                     toast.success("Added to your saved items")
                   }}
                 >
@@ -140,14 +154,14 @@ export default function LibraryGrid({ libraries, repos = [] }: { libraries: Libr
               )}
             </div>
 
-            {(["all", "tools", "repos"] as const).map((k) => (
+            {(["all", "tools", "repos", "websites"] as const).map((k) => (
               <button
                 key={k}
                 onClick={() => setKind(k)}
                 aria-pressed={kind === k}
                 className={`${ui.chip} ${kind === k ? ui.chipOn : ui.chipOff}`}
               >
-                {k === "all" ? "All" : k === "tools" ? "Tools" : "GitHub"}
+                {k === "all" ? "All" : k === "tools" ? "Tools" : k === "repos" ? "GitHub" : "Websites"}
               </button>
             ))}
 
@@ -218,6 +232,19 @@ export default function LibraryGrid({ libraries, repos = [] }: { libraries: Libr
                 {filteredRepos.map((repo, i) => (
                   <div key={repo.id} className="animate-fade-up" style={fade(i)}>
                     <GithubRepoCard repo={repo} />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {filteredSites.length > 0 && (
+            <section aria-labelledby="saved-websites">
+              <h2 id="saved-websites" className={heading}>Website Inspiration</h2>
+              <div className={`mt-4 ${grid}`}>
+                {filteredSites.map((item, i) => (
+                  <div key={item.id} className="animate-fade-up" style={fade(i)}>
+                    <WebsiteInspirationCard item={item} />
                   </div>
                 ))}
               </div>

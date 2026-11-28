@@ -102,6 +102,9 @@ export default function SettingsMenu({ fullWidth, iconOnly }: { fullWidth?: bool
   const [text, setText] = useHtmlPref("text", "md")
   const [cards, setCards] = useHtmlPref("cards", "full")
   const [seen, setSeen] = useHtmlPref("seen", "off")
+  const [tools, setTools] = useHtmlPref("tools", "show")
+  const [github, setGithub] = useHtmlPref("github", "show")
+  const [websites, setWebsites] = useHtmlPref("websites", "show")
 
   return (
     <Popover>
@@ -130,6 +133,11 @@ export default function SettingsMenu({ fullWidth, iconOnly }: { fullWidth?: bool
         <Switch label="Reduce motion" checked={motion === "reduce"} onChange={(v) => setMotion(v ? "reduce" : "full")} />
         <Switch label="Serif font" checked={font === "serif"} onChange={(v) => setFont(v ? "serif" : "sans")} />
         <Switch label="Square corners" checked={corners === "square"} onChange={(v) => setCorners(v ? "square" : "round")} />
+
+        <p className={heading}>Content</p>
+        <Switch label="Tools" checked={tools !== "hide"} onChange={(v) => setTools(v ? "show" : "hide")} />
+        <Switch label="GitHub" checked={github !== "hide"} onChange={(v) => setGithub(v ? "show" : "hide")} />
+        <Switch label="Websites" checked={websites !== "hide"} onChange={(v) => setWebsites(v ? "show" : "hide")} />
 
         <p className={heading}>Text size</p>
         <div role="radiogroup" aria-label="Text size" className="flex h-10 items-center rounded-full bg-secondary p-1">

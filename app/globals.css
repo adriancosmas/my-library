@@ -171,6 +171,13 @@ html[data-view="list"] .view-grid {
 }
 
 /* Accent colors. Declared before the color-vision palettes so those still win. */
+/* Home sections the visitor switched off in Settings > Content. */
+html[data-tools="hide"] [data-content="tools"],
+html[data-github="hide"] [data-content="github"],
+html[data-websites="hide"] [data-content="websites"] {
+  display: none;
+}
+
 html[data-accent="bw"] { --primary: oklch(0.2 0.01 95); --primary-foreground: oklch(0.99 0 0); --ring: oklch(0.2 0.01 95); }
 html[data-accent="bw"].dark { --primary: oklch(0.97 0.004 95); --primary-foreground: oklch(0.15 0.005 95); --ring: oklch(0.97 0.004 95); }
 

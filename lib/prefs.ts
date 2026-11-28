@@ -10,6 +10,9 @@ export const PREF_DEFAULTS = {
   text: "md",
   cards: "full",
   seen: "off",
+  tools: "show",
+  github: "show",
+  websites: "show",
 } as const
 
 export type PrefName = keyof typeof PREF_DEFAULTS

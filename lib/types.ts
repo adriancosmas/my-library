@@ -68,3 +68,13 @@ export type GithubRepo = {
   og_image_url: string | null;
   created_at: string;
 };
+
+export type WebsiteInspiration = {
+  id: string;
+  name: string;
+  slug: string;
+  website_url: string;
+  logo_url: string | null;
+  screenshot_url: string | null;
+  tags: string[];
+};

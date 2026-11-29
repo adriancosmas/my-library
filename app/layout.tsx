@@ -29,7 +29,7 @@ const jsonLd = {
   name: SITE_BRAND,
   url: SITE_URL,
   description: SITE_DESCRIPTION,
-  author: { "@type": "Person", name: "Cosmas", url: "https://cosmas.is-a.dev" },
+  author: { "@type": "Person", name: "Cosmas", url: "https://tancosmas.com" },
   potentialAction: {
     "@type": "SearchAction",
     target: `${SITE_URL}/?q={search_term_string}`,
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   applicationName: SITE_BRAND,
   title: { default: SITE_NAME, template: `%s | ${SITE_BRAND}` },
   description: DESCRIPTION,
-  authors: [{ name: "Cosmas", url: "https://cosmas.is-a.dev" }],
+  authors: [{ name: "Cosmas", url: "https://tancosmas.com" }],
   robots: {
     index: true,
     follow: true,

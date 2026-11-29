@@ -24,7 +24,7 @@ export async function Hero() {
         <p className="hero-rise mt-6 text-sm text-muted-foreground sm:text-base" style={{ animationDelay: "100ms" }}>
           Curated by{" "}
           <a
-            href="https://cosmas.is-a.dev"
+            href="https://tancosmas.com"
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium text-foreground underline decoration-primary decoration-2 underline-offset-4"

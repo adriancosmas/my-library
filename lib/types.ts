@@ -23,6 +23,7 @@ export type LibraryFilters = {
   saved?: string;
   github?: string;
   gpage?: string;
+  wpage?: string;
   sub?: string;
   sort?: string;
   list?: string;

@@ -5,6 +5,8 @@ type Row = Omit<WebsiteInspiration, "tags"> & {
   website_inspiration_tags: { website_tags: { name: string } | null }[] | null;
 };
 
+export const WEBSITE_PAGE_SIZE = 9;
+
 // Own tag set (`website_tags`), separate from the shared `tags` table. Never throws: the section just hides.
 export async function getWebsiteInspirations(): Promise<WebsiteInspiration[]> {
   const client = getSupabaseClient();

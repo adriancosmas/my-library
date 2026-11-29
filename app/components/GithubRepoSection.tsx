@@ -25,6 +25,9 @@ type Props = {
 export default function GithubRepoSection({ repos, error, page, sub, params }: Props) {
   const href = (overrides: { gpage?: number; sub?: string | null }) => {
     const p = new URLSearchParams(params);
+    // Paging one section resets the others, so only this one stays in view.
+    p.delete("page");
+    p.delete("wpage");
     p.delete("gpage");
     if (overrides.sub !== undefined) {
       p.delete("sub");

@@ -231,9 +231,21 @@ export default async function Home({
     const wanted = tagToParam(filters.tag);
     github.repos = github.repos.filter((r) => (r.tags ?? []).some((t) => tagToParam(t) === wanted));
   }
-  const githubParams = new URLSearchParams();
-  for (const [k, v] of Object.entries(filters)) if (typeof v === "string" && v) githubParams.set(k, v);
-  const githubGpage = Number(filters.gpage);
+  const sectionParams = new URLSearchParams();
+  for (const [k, v] of Object.entries(filters)) if (typeof v === "string" && v) sectionParams.set(k, v);
+  const pageParam = (v?: string) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 1;
+  };
+  const githubPage = pageParam(filters.gpage);
+  const websitePage = pageParam(filters.wpage);
+  // Past page 1 of a section, the home page shows only that section.
+  const focus: "tools" | "github" | "websites" | null =
+    savedView || githubView ? null
+    : pageNum > 1 ? "tools"
+    : githubPage > 1 ? "github"
+    : websitePage > 1 ? "websites"
+    : null;
 
   const totalPages = totalCount ? Math.max(1, Math.ceil(totalCount / PAGE_SIZE)) : null;
   const baseParams = new URLSearchParams();
@@ -281,8 +293,9 @@ export default async function Home({
         <Hero />
         )}
 
-        {!savedView && !githubView && <HighlightSection highlights={highlights} />}
+        {!savedView && !githubView && !focus && <HighlightSection highlights={highlights} />}
 
+        {(!focus || focus === "tools") && (
         <div data-content={savedView ? undefined : "tools"}>
         {showBrowse && (
           <div className="mt-6 flex items-center justify-end gap-3">
@@ -329,20 +342,25 @@ export default async function Home({
         </div>
         ) : null}
         </div>
+        )}
 
-        {github && !savedView && !(filters.tag && github.repos.length === 0) && (
+        {github && !savedView && (!focus || focus === "github") && !(filters.tag && github.repos.length === 0) && (
           <div data-content={githubView ? undefined : "github"}>
           <GithubRepoSection
             repos={github.repos}
             error={github.error}
-            page={Number.isFinite(githubGpage) && githubGpage > 0 ? Math.floor(githubGpage) : 1}
+            page={githubPage}
             sub={filters.sub}
-            params={githubParams}
+            params={sectionParams}
           />
           </div>
         )}
 
-        {!savedView && !githubView && !filters.tag && <div data-content="websites"><WebsiteInspirationSection items={inspiration} /></div>}
+        {!savedView && !githubView && !filters.tag && (!focus || focus === "websites") && (
+          <div data-content="websites">
+            <WebsiteInspirationSection items={inspiration} page={websitePage} params={sectionParams} />
+          </div>
+        )}
       </div>
     </div>
   );

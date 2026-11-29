@@ -5,6 +5,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-29
+
+### Added
+- Website Inspiration section is paginated (9 per page, `wpage` param).
+
+### Changed
+- Going past page 1 of Tools, GitHub repositories or Website Inspiration shows only that section on the home page; the other sections and highlights hide. Paging one section resets the others to page 1.
+- Curator link and site author metadata point to `https://tancosmas.com` (was `https://cosmas.is-a.dev`).
+
 ## [0.3.0] - 2026-11-29
 
 ### Added

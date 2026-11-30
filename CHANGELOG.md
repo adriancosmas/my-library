@@ -5,6 +5,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
+### Added
+- Tool share image shows the tool's icon before the name (logo, else the site favicon).
+
+### Fixed
+- Tool share image: long names shrink and wrap to at most 3 lines; descriptions clamp to 2 lines with an ellipsis instead of overflowing.
+
 ## [0.4.0] - 2026-11-29
 
 ### Added

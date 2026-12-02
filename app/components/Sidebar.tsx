@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback, useTransition } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
@@ -12,10 +12,9 @@ import {
   PanelLeftOpen,
   MessageSquare,
 } from "lucide-react";
-import ThemeToggle from "./ThemeToggle";
+import { useCommandSearch } from "./CommandSearch";
 import SettingsMenu from "./SettingsMenu";
 import { getCategoryIcon } from "./categoryIcons";
-import { Spinner } from "@/components/ui/spinner";
 import {
   Accordion,
   AccordionContent,
@@ -43,7 +42,7 @@ const itemIdle = "text-muted-foreground hover:bg-secondary hover:text-foreground
 const itemCurrent = "bg-primary text-primary-foreground";
 const railBtn = "flex size-11 items-center justify-center rounded-full transition-all active:scale-90";
 
-export default function Sidebar({ tags = [] }: { tags?: string[] }) {
+export default function Sidebar({ tags = [], osTags = [] }: { tags?: string[]; osTags?: string[] }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -51,22 +50,20 @@ export default function Sidebar({ tags = [] }: { tags?: string[] }) {
   const [collapsed, setCollapsed] = useState(false);
   const [animate, setAnimate] = useState(false);
   const knownValues = new Set(CATEGORIES.map((c) => c.value));
+  const toItem = (t: string) => {
+    const Icon = getCategoryIcon(t);
+    return {
+      value: t.toLowerCase().replace(/\s+/g, "-"),
+      label: t,
+      icon: (w: IconWeight) => <Icon size={20} weight={w} />,
+    };
+  };
   const categories: typeof CATEGORIES = [
     ...CATEGORIES,
-    ...tags
-      .map((t) => {
-        const Icon = getCategoryIcon(t);
-        return {
-          value: t.toLowerCase().replace(/\s+/g, "-"),
-          label: t,
-          icon: (w: IconWeight) => <Icon size={20} weight={w} />,
-        };
-      })
-      .filter((c) => !knownValues.has(c.value)),
+    ...tags.map(toItem).filter((c) => !knownValues.has(c.value)),
   ];
-  const [q, setQ] = useState(searchParams.get("q") || "");
-  const [isPending, startTransition] = useTransition();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const osItems = osTags.map(toItem);
+  const { openSearch } = useCommandSearch();
 
   // Restore the desktop collapsed state, then enable transitions so it does not animate on load.
   useEffect(() => {
@@ -80,46 +77,22 @@ export default function Sidebar({ tags = [] }: { tags?: string[] }) {
     try { localStorage.setItem("sidebar-collapsed", next ? "1" : "0"); } catch {}
   }, []);
 
-  // The sidebar content is hidden while collapsed; wait for it to become visible before focusing.
-  const focusSearch = useCallback(() => {
-    setOpen(true);
-    toggleCollapsed(false);
-    setTimeout(() => inputRef.current?.focus(), 180);
-  }, [toggleCollapsed]);
-
-  // "/" or Cmd/Ctrl+K focuses search from anywhere outside a text field.
+  // "/" opens the command palette from anywhere outside a text field. Cmd/Ctrl+K is handled by the palette.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       const typing = !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
-      const combo = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
-      if (!combo && (e.key !== "/" || typing || e.metaKey || e.ctrlKey || e.altKey)) return;
+      if (e.key !== "/" || typing || e.metaKey || e.ctrlKey || e.altKey) return;
       e.preventDefault();
-      focusSearch();
+      openSearch();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [focusSearch]);
+  }, [openSearch]);
 
   const isSavedView = searchParams.get("saved") === "1" || searchParams.has("list");
   const activeTag = searchParams.get("tag") || "";
   const isGithubView = searchParams.get("github") === "1";
-
-  useEffect(() => {
-    setQ(searchParams.get("q") || "");
-  }, [searchParams]);
-
-  const runSearch = useCallback(
-    (value: string) => {
-      const params = new URLSearchParams(Array.from(searchParams.entries()));
-      const term = value.trim();
-      if (term) params.set("q", term);
-      else params.delete("q");
-      params.delete("page");
-      startTransition(() => router.push(`/?${params.toString()}`));
-    },
-    [searchParams, router]
-  );
 
   const handleGithubClick = useCallback(() => {
     const params = new URLSearchParams();
@@ -190,7 +163,7 @@ export default function Sidebar({ tags = [] }: { tags?: string[] }) {
           >
             <PanelLeftOpen className="size-5" />
           </button>
-          <button onClick={() => focusSearch()} className={`${railBtn} ${itemIdle}`} aria-label="Search">
+          <button onClick={() => openSearch()} className={`${railBtn} ${itemIdle}`} aria-label="Search">
             <Search className="size-5" />
           </button>
           <Link
@@ -211,7 +184,6 @@ export default function Sidebar({ tags = [] }: { tags?: string[] }) {
               <MessageSquare className="size-5" />
             </Link>
             <SettingsMenu iconOnly />
-            <ThemeToggle iconOnly />
           </div>
         </div>
 
@@ -244,41 +216,20 @@ export default function Sidebar({ tags = [] }: { tags?: string[] }) {
         </div>
 
         <div className="px-3 pb-3">
-          <div className="flex h-10 items-center gap-2 rounded-full bg-secondary px-4 transition-shadow focus-within:ring-2 focus-within:ring-primary">
-            <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-
-            <input
-              ref={inputRef}
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
-                if (!e.target.value) runSearch("");
-              }}
-              onKeyDown={(e) => e.key === "Enter" && runSearch(q)}
-              placeholder="Search..."
-              aria-keyshortcuts="/"
-              aria-label="Search tools"
-              className="h-8 w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:outline-none"
-            />
-
-            {!q && !isPending && (
-              <kbd className="hidden shrink-0 rounded bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground lg:block" aria-hidden="true">/</kbd>
-            )}
-            {isPending && <Spinner className="size-4 shrink-0 text-muted-foreground" />}
-            {q && !isPending && (
-              <button
-                type="button"
-                onClick={() => {
-                  setQ("");
-                  runSearch("");
-                }}
-                aria-label="Clear search"
-                className="-mr-2 flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-all hover:bg-accent hover:text-foreground active:scale-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              openSearch();
+            }}
+            aria-keyshortcuts="/ Control+K Meta+K"
+            aria-label="Search tools"
+            className="flex h-10 w-full items-center gap-2 rounded-full bg-secondary px-4 text-left text-sm text-muted-foreground transition-all hover:bg-accent focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none active:scale-[0.98]"
+          >
+            <Search className="size-4 shrink-0" aria-hidden="true" />
+            <span className="flex-1">Search...</span>
+            <kbd className="hidden shrink-0 rounded bg-background px-1.5 py-0.5 text-[10px] font-medium lg:block" aria-hidden="true">/</kbd>
+          </button>
         </div>
 
         <nav className="space-y-1 px-3 py-2" aria-label="Main">
@@ -303,7 +254,7 @@ export default function Sidebar({ tags = [] }: { tags?: string[] }) {
         </nav>
 
         <div className="thin-scrollbar flex-1 overflow-y-auto px-3 py-2">
-          <Accordion type="single" collapsible defaultValue="categories">
+          <Accordion type="multiple" defaultValue={["categories", "os"]}>
             <AccordionItem value="categories" className="border-b-0">
               <AccordionTrigger className="px-4">
                 Categories
@@ -332,6 +283,27 @@ export default function Sidebar({ tags = [] }: { tags?: string[] }) {
                 </div>
               </AccordionContent>
             </AccordionItem>
+
+            {osItems.length > 0 && (
+              <AccordionItem value="os" className="border-b-0">
+                <AccordionTrigger className="px-4">OS</AccordionTrigger>
+                <AccordionContent>
+                  <div className="space-y-1">
+                    {osItems.map((cat) => (
+                      <button
+                        key={cat.value}
+                        onClick={() => handleTagClick(cat.value)}
+                        aria-current={activeTag === cat.value ? "true" : undefined}
+                        className={`${itemBase} ${activeTag === cat.value ? itemCurrent : itemIdle}`}
+                      >
+                        {cat.icon?.(activeTag === cat.value ? "Filled" : "Outline")}
+                        <span className="truncate">{cat.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            )}
           </Accordion>
         </div>
 
@@ -345,7 +317,6 @@ export default function Sidebar({ tags = [] }: { tags?: string[] }) {
             <MessageSquare className="size-5" /> Send feedback
           </Link>
           <SettingsMenu fullWidth />
-          <ThemeToggle fullWidth />
         </div>
         </div>
       </aside>

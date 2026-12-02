@@ -5,7 +5,9 @@ import "./globals.css";
 import Sidebar from "./components/Sidebar";
 import PageViewTracker from "./components/PageViewTracker";
 import Providers from "./components/Providers";
+import CommandSearch from "./components/CommandSearch";
 import { SITE_URL, SITE_NAME, SITE_BRAND, SITE_DESCRIPTION } from "@/lib/site";
+import { isOsTag } from "@/lib/os";
 import { PREF_NAMES } from "@/lib/prefs";
 import { getAllLibraries, topTags } from "@/lib/libraries";
 
@@ -65,7 +67,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const tags = topTags(await getAllLibraries(), 12);
+  const libraries = await getAllLibraries();
+  const osTags = [...new Set(libraries.flatMap((l) => l.tags).filter(isOsTag))];
+  const tags = topTags(libraries, 12 + osTags.length).filter((t) => !isOsTag(t)).slice(0, 12);
+  const tools = libraries.map(({ name, slug, description, tags, logo_url }) => ({ name, slug, description, tags, logo_url }));
 
   return (
     <html lang="en" className="max-lg:overflow-y-scroll lg:h-full" suppressHydrationWarning>
@@ -77,13 +82,15 @@ export default async function RootLayout({
       </head>
       <body className={`${inter.variable} ${serif.variable} antialiased lg:h-full lg:bg-frame`}>
         <Providers>
+        <CommandSearch tools={tools} tags={topTags(libraries, 30)}>
         <div className="mx-auto flex min-h-screen w-full max-w-[1600px] lg:h-full lg:min-h-0 lg:overflow-hidden">
-          <Suspense fallback={null}><Sidebar tags={tags} /></Suspense>
+          <Suspense fallback={null}><Sidebar tags={tags} osTags={osTags} /></Suspense>
           <PageViewTracker />
           <main className="thin-scrollbar relative min-w-0 flex-1 min-h-screen pt-14 lg:m-1.5 lg:ml-0 lg:min-h-0 lg:overflow-y-auto lg:rounded-2xl lg:bg-background lg:pt-0">
               {children}
           </main>
         </div>
+        </CommandSearch>
         </Providers>
       </body>
     </html>

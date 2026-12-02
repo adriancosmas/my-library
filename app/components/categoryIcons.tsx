@@ -3,13 +3,18 @@ import {
   Sparkle, Palette2, Widget5, Shapes, Cpu, Layout, Bulb, Gallery, Maximize, Users, Briefcase,
   Cloud, Share, Download, Presentation, Kanban, Note, Library, Folder, Window2, Package, Setting,
   Sliders, Play, Video, RecordCircle, Plug, MagicWand, Box, GraduationCap, Ghost, Code2, Music,
-  Shield, Pen, Envelope, Text, Tag, type IconWeight,
+  Shield, Pen, Envelope, Text, Tag, Mobile, Phone, Monitor, Laptop, type IconWeight,
 } from "reicon-react"
 
 type IconCmp = ComponentType<{ size?: number; weight?: IconWeight }>
 
 // First match wins, so specific names go before general ones.
 const RULES: [RegExp, IconCmp][] = [
+  [/^android$/, Mobile],
+  [/^ios$/, Phone],
+  [/^windows$/, Monitor],
+  [/^linux$/, Code2],
+  [/^mac(os)?$/, Laptop],
   [/ui\/ux/, Layout],
   [/ui components?/, Widget5],
   [/icons?/, Shapes],

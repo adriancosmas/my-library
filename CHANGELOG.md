@@ -5,6 +5,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-02
+
+### Added
+- Command palette search (Cmd/Ctrl+K) from `@beui/command-palette`: jump to any tool, category, or Explore/Saved Tools, with recent picks. Tool rows show the tool favicon.
+
+### Changed
+- Settings open in a side drawer (shadcn Sheet) instead of a popover.
+- Theme moves from a sidebar toggle to a System / Light / Dark choice in the Settings menu. System follows the OS setting.
+- Sidebar: Android, iOS, Windows, Linux and Mac tags move from Categories to their own OS menu.
+- The sidebar search field is now a button that opens the command palette. Cmd/Ctrl+K and `/` open it too.
+
+### Setup
+- Added `@beui` registry to `components.json`; new deps `motion`, `@tanstack/react-virtual`.
+
 ## [0.5.0] - 2026-11-30
 
 ### Added

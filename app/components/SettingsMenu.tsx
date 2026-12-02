@@ -1,10 +1,11 @@
 "use client"
 
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Check, RotateCcw, Settings } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { resetPrefs, useHtmlPref } from "@/lib/useHtmlPref"
 
 type Option = { value: string; label: string }
@@ -40,6 +41,43 @@ function Switch({ label, checked, onChange }: { label: string; checked: boolean;
         <span className={`size-4 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-4" : ""}`} />
       </span>
     </button>
+  )
+}
+
+const THEMES: Option[] = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+]
+
+function readTheme() {
+  try {
+    const t = localStorage.getItem("theme")
+    return t === "light" || t === "dark" ? t : "system"
+  } catch {
+    return "system"
+  }
+}
+
+// Mounts only while the drawer is open, so storage is read on the client only.
+// "system" clears the saved choice; the head script then follows the OS setting.
+function ThemeSetting() {
+  const [theme, setTheme] = useState(readTheme)
+  return (
+    <Segmented
+      label="Theme"
+      value={theme}
+      options={THEMES}
+      onChange={(v) => {
+        setTheme(v)
+        try {
+          if (v === "system") localStorage.removeItem("theme")
+          else localStorage.setItem("theme", v)
+        } catch {}
+        const dark = v === "dark" || (v === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches)
+        document.documentElement.classList.toggle("dark", dark)
+      }}
+    />
   )
 }
 
@@ -107,8 +145,8 @@ export default function SettingsMenu({ fullWidth, iconOnly }: { fullWidth?: bool
   const [websites, setWebsites] = useHtmlPref("websites", "show")
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
+    <Sheet>
+      <SheetTrigger asChild>
         <Button
           variant="ghost"
           size={iconOnly ? "icon-lg" : "lg"}
@@ -122,14 +160,16 @@ export default function SettingsMenu({ fullWidth, iconOnly }: { fullWidth?: bool
           <Settings className="size-5" />
           {!iconOnly && <span>Settings</span>}
         </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        side={iconOnly ? "right" : "top"}
-        align={iconOnly ? "end" : "start"}
-        collisionPadding={12}
-        className="thin-scrollbar max-h-[var(--radix-popover-content-available-height)] w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto p-2"
-      >
-        <p className="px-3 pb-1.5 pt-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Display</p>
+      </SheetTrigger>
+      <SheetContent className="thin-scrollbar w-80 max-w-full gap-0 overflow-y-auto p-2 pb-0 sm:max-w-80">
+        <SheetHeader className="p-3 pr-12">
+          <SheetTitle>Settings</SheetTitle>
+          <SheetDescription className="sr-only">Theme, display, content and behavior preferences.</SheetDescription>
+        </SheetHeader>
+        <div className="px-1 pb-4">
+        <ThemeSetting />
+
+        <p className={heading}>Display</p>
         <Switch label="Reduce motion" checked={motion === "reduce"} onChange={(v) => setMotion(v ? "reduce" : "full")} />
         <Switch label="Serif font" checked={font === "serif"} onChange={(v) => setFont(v ? "serif" : "sans")} />
         <Switch label="Square corners" checked={corners === "square"} onChange={(v) => setCorners(v ? "square" : "round")} />
@@ -190,7 +230,8 @@ export default function SettingsMenu({ fullWidth, iconOnly }: { fullWidth?: bool
             <RotateCcw className="size-4" /> Reset settings
           </button>
         </div>
-      </PopoverContent>
-    </Popover>
+        </div>
+      </SheetContent>
+    </Sheet>
   )
 }

@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og"
 import { getLibraryBySlug } from "@/lib/libraries"
+import { isOsTag } from "@/lib/os"
 import { SITE_BRAND, SITE_URL } from "@/lib/site"
 
 export const alt = "Tool preview"
@@ -113,7 +114,7 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
           ) : null}
         </div>
         <div style={{ display: "flex", gap: 12 }}>
-          {(lib?.tags ?? []).slice(0, 4).map((t) => (
+          {(lib?.tags ?? []).filter((t) => !isOsTag(t)).slice(0, 4).map((t) => (
             <div key={t} style={{ display: "flex", fontSize: 26, background: "#27272a", padding: "8px 20px", borderRadius: 999 }}>
               {t}
             </div>

@@ -8,9 +8,11 @@ import VisitLink from "@/app/components/VisitLink"
 import SaveButton from "@/app/components/SaveButton"
 import MarkVisited from "@/app/components/MarkVisited"
 import ToolScreenshot from "@/app/components/ToolScreenshot"
+import DeveloperLinks from "@/app/components/DeveloperLinks"
 import { getAllLibraries, getLibraryBySlug, getRelated, tagToParam } from "@/lib/libraries"
 import { SITE_URL, SITE_BRAND } from "@/lib/site"
 import { withRef } from "@/lib/utils"
+import { isOsTag } from "@/lib/os"
 
 export const revalidate = 3600
 
@@ -26,13 +28,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lib = await getLibraryBySlug(slug)
   if (!lib) return { title: "Tool not found", robots: { index: false } }
   const description = lib.description || `${lib.name} on ${SITE_BRAND}.`
-  const title = `${lib.name}${lib.tags[0] ? ` — ${lib.tags[0]} tool` : ""}`
+  const category = lib.tags.find((t) => !isOsTag(t))
+  const title = `${lib.name}${category ? ` — ${category}` : ""}`
+  // The root layout's title template only reaches <title>, so share titles add the brand here.
+  const shareTitle = `${title} | ${SITE_BRAND}`
   return {
     title,
     description,
     alternates: { canonical: `/tools/${lib.slug}` },
-    openGraph: { type: "article", title, description, url: `/tools/${lib.slug}` },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { type: "article", title: shareTitle, description, url: `/tools/${lib.slug}` },
+    twitter: { card: "summary_large_image", title: shareTitle, description },
   }
 }
 
@@ -43,6 +48,8 @@ export default async function ToolPage({ params }: Props) {
 
   const related = getRelated(lib, await getAllLibraries())
   const url = `${SITE_URL}/tools/${lib.slug}`
+  const categories = lib.tags.filter((t) => !isOsTag(t))
+  const platforms = lib.tags.filter(isOsTag).toSorted()
 
   const jsonLd = [
     {
@@ -100,9 +107,9 @@ export default async function ToolPage({ params }: Props) {
         )}
       </header>
 
-      {lib.tags.length > 0 && (
+      {categories.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-2" aria-label="Tags">
-          {lib.tags.map((t) => (
+          {categories.map((t) => (
             <li key={t}>
               <Link
                 href={`/tags/${tagToParam(t)}`}
@@ -113,6 +120,26 @@ export default async function ToolPage({ params }: Props) {
             </li>
           ))}
         </ul>
+      )}
+
+      {platforms.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span id="platforms" className="text-xs text-muted-foreground">
+            Available on
+          </span>
+          <ul className="flex flex-wrap gap-2" aria-labelledby="platforms">
+            {platforms.map((t) => (
+              <li key={t}>
+                <Link
+                  href={`/tags/${tagToParam(t)}`}
+                  className="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  {t}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <p className="mt-6 max-w-[65ch] text-base leading-7 text-muted-foreground">{lib.description}</p>
@@ -131,6 +158,8 @@ export default async function ToolPage({ params }: Props) {
           </a>
         </div>
       )}
+
+      <DeveloperLinks lib={lib} />
 
       {related.length > 0 && (
         <section className="mt-16" aria-labelledby="related">

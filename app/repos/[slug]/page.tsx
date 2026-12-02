@@ -9,6 +9,7 @@ import MarkVisited from "@/app/components/MarkVisited"
 import ToolScreenshot from "@/app/components/ToolScreenshot"
 import { formatStars, getGithubRepoBySlug, getGithubRepos, repoGroup } from "@/lib/githubRepos"
 import { SITE_URL, SITE_BRAND } from "@/lib/site"
+import { isOsTag } from "@/lib/os"
 
 export const revalidate = 3600
 
@@ -24,13 +25,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const repo = await getGithubRepoBySlug(slug)
   if (!repo) return { title: "Repository not found", robots: { index: false } }
   const description = repo.description || `${repo.name} on ${SITE_BRAND}.`
-  const title = `${repo.name} — ${repoGroup(repo)} repository`
+  const title = `${repo.name} — ${repoGroup(repo)}`
+  // The root layout's title template only reaches <title>, so share titles add the brand here.
+  const shareTitle = `${title} | ${SITE_BRAND}`
   return {
     title,
     description,
     alternates: { canonical: `/repos/${repo.slug}` },
-    openGraph: { type: "article", title, description, url: `/repos/${repo.slug}`, ...(repo.og_image_url ? { images: [repo.og_image_url] } : {}) },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { type: "article", title: shareTitle, description, url: `/repos/${repo.slug}`, ...(repo.og_image_url ? { images: [repo.og_image_url] } : {}) },
+    twitter: { card: "summary_large_image", title: shareTitle, description },
   }
 }
 
@@ -43,6 +46,9 @@ export default async function RepoPage({ params }: Props) {
   const group = repoGroup(repo)
   const related = repos.filter((r) => r.id !== repo.id && repoGroup(r) === group).slice(0, 3)
   const url = `${SITE_URL}/repos/${repo.slug}`
+  const repoTags = repo.tags ?? []
+  const categories = repoTags.filter((t) => !isOsTag(t))
+  const platforms = repoTags.filter(isOsTag).toSorted()
   const owner = repo.github_author ?? ""
 
   const jsonLd = [
@@ -104,7 +110,7 @@ export default async function RepoPage({ params }: Props) {
       </header>
 
       <ul className="mt-2 flex flex-wrap items-center gap-2" aria-label="Details">
-        {(repo.tags?.length ? repo.tags : [group]).map((t, i) => {
+        {(categories.length ? categories : [group]).map((t, i) => {
           const chip = `rounded-full px-3 py-1 text-xs font-medium transition-colors ${
             i === 0
               ? "bg-primary text-primary-foreground hover:opacity-90"
@@ -127,6 +133,21 @@ export default async function RepoPage({ params }: Props) {
           <span className="tabular-nums">{formatStars(repo.github_stars)} stars</span>
         </li>
       </ul>
+
+      {platforms.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span id="platforms" className="text-xs text-muted-foreground">
+            Available on
+          </span>
+          <ul className="flex flex-wrap gap-2" aria-labelledby="platforms">
+            {platforms.map((t) => (
+              <li key={t} className="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <p className="mt-6 max-w-[65ch] text-base leading-7 text-muted-foreground">
         {repo.description || "No description."}

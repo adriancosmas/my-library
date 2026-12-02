@@ -5,6 +5,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-02
+
+### Added
+- Tool detail page shows an optional "Made by" block linking to the developer's Threads, GitHub and website (`author_threads_url`, `author_github_url`, `author_website_url`). Only `http(s)` URLs render; the block is hidden when none are set.
+
+### Changed
+- Tool page title and share preview read `Dots Engine — UI Components | mY Directory` instead of `Dots Engine — UI Components tool`. GitHub repo pages match: `Name — Category | mY Directory` instead of `Name — Category repository`.
+
+### Fixed
+- OS tags (Android, iOS, Windows, Linux, macOS) no longer show as category chips on tool cards, the tool page, its title or its share image, matching the dashboard's separate OS field. They still drive the OS menu, filtering and search. The tool page lists them in their own "Available on" row. GitHub repo pages do the same.
+- Grid cards (tools and GitHub repos): the whole card opens its page, including the tag row and the space around the visit and bookmark buttons. It worked only in list view before.
+
 ## [0.6.0] - 2026-12-02
 
 ### Added

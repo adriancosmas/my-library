@@ -6,6 +6,9 @@ export type Library = {
   framework: string; // e.g., React, Vue, Svelte
   website_url?: string;
   github_url?: string;
+  author_threads_url?: string;
+  author_github_url?: string;
+  author_website_url?: string;
   stars?: number;
   logo_url?: string;
   og_image_url?: string;

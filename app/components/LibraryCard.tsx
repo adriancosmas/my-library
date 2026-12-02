@@ -11,9 +11,10 @@ import { withRef } from "@/lib/utils";
 import { useSavedTools } from "@/lib/useSavedTools";
 import { toast } from "sonner";
 import { useIsVisited } from "@/lib/useVisited";
+import { isOsTag } from "@/lib/os";
 
 export default function LibraryCard({ lib }: { lib: Library }) {
-  const rawTags = lib.tags
+  const rawTags = lib.tags.filter((t) => !isOsTag(t))
   const tags = rawTags.toSorted();
   const { isSaved, toggle } = useSavedTools();
   const [mounted, setMounted] = useState(false);
@@ -26,7 +27,7 @@ export default function LibraryCard({ lib }: { lib: Library }) {
 
   return (
     <div data-visited={visited || undefined} style={{ viewTransitionName: `card-${lib.id}` }} className="group relative flex h-full flex-col gap-4 in-data-[view=list]:flex-row in-data-[view=list]:items-center rounded-md bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-secondary">
-      <Link href={`/tools/${lib.slug}`} className="flex min-w-0 flex-1 flex-col gap-4 in-data-[view=list]:after:absolute in-data-[view=list]:after:inset-0 in-data-[view=list]:after:content-['']">
+      <Link href={`/tools/${lib.slug}`} className="flex min-w-0 flex-1 flex-col gap-4 after:absolute after:inset-0 after:content-['']">
         <div className="flex items-center gap-3">
           <div className="grid size-10 shrink-0 place-items-center rounded-sm bg-white/10">
             {imgError || !lib.logo_url ? (

@@ -13,6 +13,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { useCommandSearch } from "./CommandSearch";
+import { useScrollLock } from "@/lib/scroll-lock";
 import SettingsMenu from "./SettingsMenu";
 import { getCategoryIcon } from "./categoryIcons";
 import {
@@ -64,6 +65,7 @@ export default function Sidebar({ tags = [], osTags = [] }: { tags?: string[]; o
   ];
   const osItems = osTags.map(toItem);
   const { openSearch } = useCommandSearch();
+  useScrollLock(open, { fixed: true });
 
   // Restore the desktop collapsed state, then enable transitions so it does not animate on load.
   useEffect(() => {
@@ -146,9 +148,9 @@ export default function Sidebar({ tags = [], osTags = [] }: { tags?: string[]; o
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-72 max-w-full overflow-hidden border-r border-border bg-card lg:border-r-0 lg:bg-frame transition-transform duration-300 lg:static lg:h-full lg:shrink-0 lg:translate-x-0 ${
+        className={`fixed inset-x-0 bottom-0 z-40 h-[85dvh] w-full overflow-hidden rounded-t-2xl border-t border-border bg-card shadow-2xl lg:rounded-none lg:border-t-0 lg:shadow-none lg:bg-frame transition-transform duration-300 lg:static lg:h-full lg:shrink-0 lg:translate-y-0 ${
           animate ? "lg:transition-[width,transform]" : "lg:transition-none"
-        } ${collapsed ? "lg:w-16" : "lg:w-64"} ${open ? "translate-x-0" : "-translate-x-full max-lg:invisible"}`}
+        } ${collapsed ? "lg:w-16" : "lg:w-64"} ${open ? "translate-y-0" : "translate-y-full max-lg:invisible"}`}
       >
         <div
           aria-hidden={!collapsed}

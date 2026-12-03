@@ -5,6 +5,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-03
+
+### Changed
+- Mobile menu opens as a bottom sheet instead of a left drawer.
+- Settings open as a bottom sheet on phones; the right drawer stays from the `sm` breakpoint.
+
+### Fixed
+- Tool and repository detail headers wrap on small screens: smaller logo and title, Mark/Save/Visit actions share a full-width row, and the header is sticky only from the `sm` breakpoint.
+- Settings controls have 44px tap targets and a larger close button on mobile.
+- Page no longer scrolls behind the open mobile menu.
+
 ## [0.7.0] - 2026-12-02
 
 ### Added

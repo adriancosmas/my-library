@@ -1,11 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 import { useRouter } from "next/navigation"
-import { Check, RotateCcw, Settings } from "lucide-react"
+import { Check, RotateCcw, Settings, X } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { resetPrefs, useHtmlPref } from "@/lib/useHtmlPref"
 
 type Option = { value: string; label: string }
@@ -31,7 +31,7 @@ const ACCENTS = [
 ]
 
 const heading = "px-3 pb-1.5 pt-5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
-const row = "flex h-10 w-full items-center justify-between gap-3 rounded-full px-3 text-sm font-medium text-foreground hover:bg-secondary"
+const row = "flex h-11 w-full items-center justify-between gap-3 rounded-full px-3 text-sm font-medium text-foreground hover:bg-secondary sm:h-10"
 
 function Switch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -111,14 +111,14 @@ function Segmented({ label, value, onChange, options }: {
   return (
     <>
       <p className={heading}>{label}</p>
-      <div role="radiogroup" aria-label={label} className="flex h-10 items-center rounded-full bg-secondary p-1">
+      <div role="radiogroup" aria-label={label} className="flex h-11 items-center rounded-full bg-secondary p-1 sm:h-10">
         {options.map((o) => (
           <button
             key={o.value}
             role="radio"
             aria-checked={value === o.value}
             onClick={() => onChange(o.value)}
-            className={`grid h-8 flex-1 place-items-center rounded-full text-xs font-semibold transition-colors ${
+            className={`grid h-9 flex-1 place-items-center rounded-full text-xs font-semibold transition-colors ${
               value === o.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -130,8 +130,16 @@ function Segmented({ label, value, onChange, options }: {
   )
 }
 
+const NARROW = "(max-width: 639px)"
+const subscribeNarrow = (cb: () => void) => {
+  const mq = window.matchMedia(NARROW)
+  mq.addEventListener("change", cb)
+  return () => mq.removeEventListener("change", cb)
+}
+
 export default function SettingsMenu({ fullWidth, iconOnly }: { fullWidth?: boolean; iconOnly?: boolean }) {
   const router = useRouter()
+  const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false)
   const [vision, setVision] = useHtmlPref("vision", "off")
   const [accent, setAccent] = useHtmlPref("accent", "yellow")
   const [motion, setMotion] = useHtmlPref("motion", "full")
@@ -161,10 +169,20 @@ export default function SettingsMenu({ fullWidth, iconOnly }: { fullWidth?: bool
           {!iconOnly && <span>Settings</span>}
         </Button>
       </SheetTrigger>
-      <SheetContent className="thin-scrollbar w-80 max-w-full gap-0 overflow-y-auto p-2 pb-0 sm:max-w-80">
-        <SheetHeader className="p-3 pr-12">
+      <SheetContent
+        side={narrow ? "bottom" : "right"}
+        showCloseButton={false}
+        className="thin-scrollbar max-h-[85dvh] gap-0 overflow-y-auto rounded-t-2xl p-2 pb-[env(safe-area-inset-bottom)] sm:h-dvh sm:max-h-none sm:w-80 sm:max-w-80 sm:rounded-none"
+      >
+        <SheetHeader className="relative p-3 pr-14">
           <SheetTitle>Settings</SheetTitle>
           <SheetDescription className="sr-only">Theme, display, content and behavior preferences.</SheetDescription>
+          <SheetClose
+            aria-label="Close settings"
+            className="absolute right-2 top-1.5 flex size-11 items-center justify-center rounded-full bg-secondary text-foreground transition-colors hover:bg-accent"
+          >
+            <X className="size-5" />
+          </SheetClose>
         </SheetHeader>
         <div className="px-1 pb-4">
         <ThemeSetting />
@@ -180,7 +198,7 @@ export default function SettingsMenu({ fullWidth, iconOnly }: { fullWidth?: bool
         <Switch label="Websites" checked={websites !== "hide"} onChange={(v) => setWebsites(v ? "show" : "hide")} />
 
         <p className={heading}>Text size</p>
-        <div role="radiogroup" aria-label="Text size" className="flex h-10 items-center rounded-full bg-secondary p-1">
+        <div role="radiogroup" aria-label="Text size" className="flex h-11 items-center rounded-full bg-secondary p-1 sm:h-10">
           {TEXT.map((o) => (
             <button
               key={o.value}
@@ -188,7 +206,7 @@ export default function SettingsMenu({ fullWidth, iconOnly }: { fullWidth?: bool
               aria-checked={text === o.value}
               aria-label={o.label}
               onClick={() => setText(o.value)}
-              className={`grid h-8 flex-1 place-items-center rounded-full font-semibold leading-none transition-colors ${o.size} ${
+              className={`grid h-9 flex-1 place-items-center rounded-full font-semibold leading-none transition-colors ${o.size} ${
                 text === o.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -208,7 +226,7 @@ export default function SettingsMenu({ fullWidth, iconOnly }: { fullWidth?: bool
               title={a.label}
               onClick={() => setAccent(a.value)}
               style={{ background: a.background }}
-              className="grid size-8 place-items-center rounded-full ring-offset-2 ring-offset-popover transition-all aria-checked:ring-2 aria-checked:ring-foreground"
+              className="grid size-10 place-items-center rounded-full ring-offset-2 sm:size-8 ring-offset-popover transition-all aria-checked:ring-2 aria-checked:ring-foreground"
             >
               {accent === a.value && <Check className="size-4 text-black mix-blend-difference invert" strokeWidth={3} aria-hidden />}
             </button>

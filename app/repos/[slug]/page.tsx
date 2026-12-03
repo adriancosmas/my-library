@@ -83,18 +83,19 @@ export default async function RepoPage({ params }: Props) {
         <ChevronLeft className="size-4" /> All repositories
       </Link>
 
-      <header className="sticky top-14 z-20 -mx-4 mt-4 flex items-center gap-4 bg-background/80 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:top-0">
-        <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary">
+      <header className="-mx-4 mt-4 flex flex-wrap items-center gap-x-3 gap-y-3 bg-background/80 px-4 py-3 backdrop-blur sm:sticky sm:top-14 sm:z-20 sm:-mx-6 sm:gap-x-4 sm:px-6 lg:top-0">
+        <div className="grid size-12 shrink-0 sm:size-16 place-items-center overflow-hidden rounded-full bg-secondary">
           {repo.logo_url ? (
             <Image src={repo.logo_url} alt="" width={64} height={64} unoptimized />
           ) : (
             <span className="text-2xl font-semibold text-foreground">{(owner || repo.name).charAt(0).toUpperCase()}</span>
           )}
         </div>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-balance text-3xl font-bold tracking-tight text-foreground">{repo.name}</h1>
+        <div className="min-w-0 flex-1 basis-[calc(100%-4rem)] sm:basis-0">
+          <h1 className="break-words text-balance text-2xl font-bold sm:text-3xl tracking-tight text-foreground">{repo.name}</h1>
           {owner && <p className="truncate text-sm text-muted-foreground">by {owner}</p>}
         </div>
+        <div className="flex w-full items-center gap-2 sm:contents">
         <MarkVisited id={repo.id} />
         <SaveButton id={repo.id} noun="repository" />
         {repo.github_url && (
@@ -102,11 +103,12 @@ export default async function RepoPage({ params }: Props) {
             href={repo.github_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-all hover:opacity-90 active:scale-95"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 sm:flex-none text-sm font-medium text-primary-foreground transition-all hover:opacity-90 active:scale-95"
           >
             View on GitHub <ArrowUpRight className="size-4" />
           </a>
         )}
+        </div>
       </header>
 
       <ul className="mt-2 flex flex-wrap items-center gap-2" aria-label="Details">

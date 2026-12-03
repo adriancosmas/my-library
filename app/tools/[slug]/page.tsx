@@ -85,26 +85,28 @@ export default async function ToolPage({ params }: Props) {
         <ChevronLeft className="size-4" /> All tools
       </Link>
 
-      <header className="sticky top-14 z-20 -mx-4 mt-4 flex items-center gap-4 bg-background/80 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:top-0">
-        <div className="grid size-16 shrink-0 place-items-center rounded-md bg-white/10">
+      <header className="-mx-4 mt-4 flex flex-wrap items-center gap-x-3 gap-y-3 bg-background/80 px-4 py-3 backdrop-blur sm:sticky sm:top-14 sm:z-20 sm:-mx-6 sm:gap-x-4 sm:px-6 lg:top-0">
+        <div className="grid size-12 shrink-0 sm:size-16 place-items-center rounded-md bg-white/10">
           {lib.logo_url ? (
             <Image src={lib.logo_url} alt="" width={44} height={44} unoptimized />
           ) : (
             <span className="text-2xl font-semibold text-foreground">{lib.name.charAt(0).toUpperCase()}</span>
           )}
         </div>
-        <h1 className="min-w-0 flex-1 text-balance text-3xl font-bold tracking-tight text-foreground">{lib.name}</h1>
+        <h1 className="min-w-0 flex-1 basis-[calc(100%-4rem)] sm:basis-0 break-words text-balance text-2xl font-bold sm:text-3xl tracking-tight text-foreground">{lib.name}</h1>
+        <div className="flex w-full items-center gap-2 sm:contents">
         <MarkVisited id={lib.id} />
         <SaveButton id={lib.id} noun="tool" />
         {lib.website_url && (
           <VisitLink
             id={lib.id}
             href={withRef(lib.website_url)}
-            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-all hover:opacity-90 active:scale-95"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 sm:flex-none text-sm font-medium text-primary-foreground transition-all hover:opacity-90 active:scale-95"
           >
             Visit website <ArrowUpRight className="size-4" />
           </VisitLink>
         )}
+        </div>
       </header>
 
       {categories.length > 0 && (

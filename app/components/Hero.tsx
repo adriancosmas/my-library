@@ -34,7 +34,7 @@ export async function Hero() {
             href="https://tancosmas.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-foreground underline decoration-primary decoration-2 underline-offset-4"
+            className="font-medium text-foreground"
           >
             Cosmas
           </a>

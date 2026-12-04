@@ -9,10 +9,9 @@ import CommandSearch from "./components/CommandSearch";
 import { SITE_URL, SITE_NAME, SITE_BRAND, SITE_DESCRIPTION } from "@/lib/site";
 import { isOsTag } from "@/lib/os";
 import { PREF_NAMES } from "@/lib/prefs";
-import { parseLocale, LOCALE_COOKIE } from "@/lib/locale";
+import { getRequestLocale } from "@/lib/i18n-server";
 import { messagesFor } from "@/lib/messages";
 import { getAllLibraries, topTags } from "@/lib/libraries";
-import { cookies } from "next/headers";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -74,7 +73,7 @@ export default async function RootLayout({
   const osTags = [...new Set(libraries.flatMap((l) => l.tags).filter(isOsTag))];
   const tags = topTags(libraries, 12 + osTags.length).filter((t) => !isOsTag(t)).slice(0, 12);
   const tools = libraries.map(({ name, slug, description, tags, logo_url }) => ({ name, slug, description, tags, logo_url }));
-  const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const locale = await getRequestLocale();
 
   return (
     <html lang={locale} className="max-lg:overflow-y-scroll lg:h-full" suppressHydrationWarning>

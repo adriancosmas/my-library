@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-04
+
+### Added
+- First visit picks the site language from the browser's `Accept-Language` header (region variants match their base language, e.g. `pt-BR` uses Portuguese). Unsupported languages fall back to English. A language chosen in Settings still wins.
+- Collection names and descriptions show in the site language when the collection has a translation (Supabase `collections.translations`); otherwise the stored English text.
+
 ## [0.8.0] - 2026-12-04
 
 ### Added

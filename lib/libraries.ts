@@ -67,6 +67,22 @@ export async function getLibraryBySlug(slug: string): Promise<Library | null> {
   return mapLibrary(data, tags)
 }
 
+// Uncached, so rows just added to a collection show up at once (unlike `getAllLibraries`).
+export async function getLibrariesByIds(ids: string[]): Promise<Library[]> {
+  const client = getSupabaseClient()
+  if (!client) return SAMPLE_LIBRARIES.filter((l) => ids.includes(l.id))
+  if (ids.length === 0) return []
+  const { data, error } = await client
+    .from("libraries")
+    .select("*, library_tags(tags(name))")
+    .in("id", ids)
+  if (error || !data) {
+    console.warn("getLibrariesByIds failed:", error?.message)
+    return []
+  }
+  return data.map((r: any) => mapLibrary(r, (r.library_tags ?? []).map((t: any) => t?.tags?.name).filter(Boolean)))
+}
+
 export function getRelated(lib: Library, all: Library[], limit = 3): Library[] {
   const mine = new Set(lib.tags.map((t) => t.toLowerCase()))
   return all

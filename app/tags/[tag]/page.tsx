@@ -6,10 +6,19 @@ import LibraryCard from "@/app/components/LibraryCard"
 import { getAllLibraries, tagToParam } from "@/lib/libraries"
 import { SITE_URL, SITE_BRAND } from "@/lib/site"
 import type { Library } from "@/lib/types"
+import { getServerT } from "@/lib/i18n-server"
 
 export const revalidate = 3600
 
 type Props = { params: Promise<{ tag: string }> }
+
+const MESSAGES = {
+  backLink: "All tools",
+  headingToolsResources: "{label} tools and resources",
+  headingAndResources: "{label} and resources",
+  descOne: "{n} hand-picked {label} tool on {brand}, including {names}.",
+  descMany: "{n} hand-picked {label} tools on {brand}, including {names}.",
+} as const
 
 async function getTag(param: string): Promise<{ label: string; libs: Library[] } | null> {
   const all = await getAllLibraries()
@@ -26,9 +35,10 @@ export async function generateStaticParams() {
 
 const heading = (label: string) => (/tools?$/i.test(label) ? `${label} and resources` : `${label} tools and resources`)
 
+const namesOf = (libs: Library[]) => libs.slice(0, 4).map((l) => l.name).join(", ")
+
 function describe(label: string, libs: Library[]) {
-  const names = libs.slice(0, 4).map((l) => l.name).join(", ")
-  return `${libs.length} hand-picked ${label} ${libs.length === 1 ? "tool" : "tools"} on ${SITE_BRAND}, including ${names}.`
+  return `${libs.length} hand-picked ${label} ${libs.length === 1 ? "tool" : "tools"} on ${SITE_BRAND}, including ${namesOf(libs)}.`
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -47,6 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function TagPage({ params }: Props) {
+  const t = await getServerT("tag", MESSAGES)
   const { tag } = await params
   const found = await getTag(tag)
   if (!found) notFound()
@@ -89,13 +100,15 @@ export default async function TagPage({ params }: Props) {
       />
 
       <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
-        <ChevronLeft className="size-4" /> All tools
+        <ChevronLeft className="size-4" /> {t("backLink")}
       </Link>
 
       <h1 className="mt-4 text-balance text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-        {heading(label)}
+        {t(/tools?$/i.test(label) ? "headingAndResources" : "headingToolsResources", { label })}
       </h1>
-      <p className="mt-2 max-w-[65ch] text-muted-foreground">{describe(label, libs)}</p>
+      <p className="mt-2 max-w-[65ch] text-muted-foreground">
+        {t(libs.length === 1 ? "descOne" : "descMany", { n: libs.length, label, brand: SITE_BRAND, names: namesOf(libs) })}
+      </p>
 
       <div className="mt-8 view-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {libs.map((l) => (

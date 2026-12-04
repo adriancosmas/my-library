@@ -87,3 +87,16 @@ export function useMessages<T extends Messages>(
     [defaults, stableLabels, locale, provided],
   );
 }
+
+/**
+ * Display name for a database tag. Translations live in the `tags` namespace,
+ * keyed by slug; a tag without one keeps its stored name.
+ */
+export function useTagLabel() {
+  const lookup = useMessages("tags", {} as Messages);
+  return useCallback(
+    (name: string) =>
+      (lookup(name.toLowerCase().replace(/\s+/g, "-")) as string | undefined) ?? name,
+    [lookup],
+  );
+}

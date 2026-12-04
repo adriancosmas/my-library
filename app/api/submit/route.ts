@@ -1,11 +1,21 @@
 import { NextResponse } from "next/server"
 import { getSupabaseClient } from "@/lib/supabaseClient"
+import { getServerT } from "@/lib/i18n-server"
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "")
 
+const MESSAGES = {
+  invalidRequest: "Invalid request.",
+  nameRequired: "Name is required.",
+  invalidUrl: "Enter a valid website URL.",
+  unavailable: "Submissions are unavailable.",
+  saveFailed: "Could not save your submission. Try again later.",
+} as const
+
 export async function POST(req: Request) {
+  const t = await getServerT("submit", MESSAGES)
   const body = await req.json().catch(() => null)
-  if (!body) return NextResponse.json({ error: "Invalid request." }, { status: 400 })
+  if (!body) return NextResponse.json({ error: t("invalidRequest") }, { status: 400 })
 
   // Honeypot: real users never fill this field. Pretend success so bots move on.
   if (str(body.website, 100)) return new NextResponse(null, { status: 204 })
@@ -22,11 +32,11 @@ export async function POST(req: Request) {
     valid = (u.protocol === "http:" || u.protocol === "https:") && u.hostname.includes(".")
   } catch {}
 
-  if (!name) return NextResponse.json({ error: "Name is required." }, { status: 400 })
-  if (!valid) return NextResponse.json({ error: "Enter a valid website URL." }, { status: 400 })
+  if (!name) return NextResponse.json({ error: t("nameRequired") }, { status: 400 })
+  if (!valid) return NextResponse.json({ error: t("invalidUrl") }, { status: 400 })
 
   const client = getSupabaseClient()
-  if (!client) return NextResponse.json({ error: "Submissions are unavailable." }, { status: 503 })
+  if (!client) return NextResponse.json({ error: t("unavailable") }, { status: 503 })
 
   const { error } = await client.rpc("submit_tool", {
     p_name: name,
@@ -36,7 +46,7 @@ export async function POST(req: Request) {
   })
   if (error) {
     console.warn("submit_tool failed:", error.message)
-    return NextResponse.json({ error: "Could not save your submission. Try again later." }, { status: 500 })
+    return NextResponse.json({ error: t("saveFailed") }, { status: 500 })
   }
   return new NextResponse(null, { status: 204 })
 }

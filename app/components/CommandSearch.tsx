@@ -12,6 +12,16 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Bookmark, Compass, Hash, Wrench } from "lucide-react";
 import { CommandPalette, type CommandItem } from "@/components/motion/command-palette";
+import { useMessages, useTagLabel } from "@/lib/i18n";
+
+const MESSAGES = {
+  explore: "Explore",
+  savedTools: "Saved Tools",
+  navigate: "Navigate",
+  categories: "Categories",
+  tools: "Tools",
+  placeholder: "Search tools, categories…",
+} as const;
 
 export type SearchableTool = {
   name: string;
@@ -53,6 +63,8 @@ export default function CommandSearch({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const t = useMessages("commandSearch", MESSAGES);
+  const tagLabel = useTagLabel();
   const openSearch = useCallback(() => setOpen(true), []);
   const context = useMemo(() => ({ openSearch }), [openSearch]);
 
@@ -60,36 +72,37 @@ export default function CommandSearch({
     () => [
       {
         id: "nav:explore",
-        label: "Explore",
-        group: "Navigate",
+        label: t("explore"),
+        group: t("navigate"),
         icon: Compass,
         onSelect: () => router.push("/"),
       },
       {
         id: "nav:saved",
-        label: "Saved Tools",
-        group: "Navigate",
+        label: t("savedTools"),
+        group: t("navigate"),
         icon: Bookmark,
         keywords: ["bookmarks", "favorites"],
         onSelect: () => router.push("/?saved=1"),
       },
       ...tags.map((tag) => ({
         id: `tag:${tag}`,
-        label: tag,
-        group: "Categories",
+        label: tagLabel(tag),
+        group: t("categories"),
+        keywords: [tag],
         icon: Hash,
         onSelect: () => router.push(`/?tag=${tag.toLowerCase().replace(/\s+/g, "-")}`),
       })),
       ...tools.map((tool) => ({
         id: `tool:${tool.slug}`,
         label: tool.name,
-        group: "Tools",
+        group: t("tools"),
         leading: <ToolLogo src={tool.logo_url} />,
         keywords: [...tool.tags, tool.description],
         onSelect: () => router.push(`/tools/${tool.slug}`),
       })),
     ],
-    [tools, tags, router],
+    [tools, tags, router, t, tagLabel],
   );
 
   return (
@@ -100,7 +113,7 @@ export default function CommandSearch({
         open={open}
         onOpenChange={setOpen}
         recent
-        placeholder="Search tools, categories…"
+        placeholder={t("placeholder")}
       />
     </SearchContext.Provider>
   );

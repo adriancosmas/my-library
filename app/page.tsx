@@ -2,6 +2,8 @@ import { Hero } from "./components/Hero";
 import { Suspense } from "react";
 import LibraryGrid from "./components/LibraryGrid";
 import HighlightSection from "./components/HighlightSection";
+import CollectionSection from "./components/CollectionSection";
+import { getCollections } from "@/lib/collections";
 import GithubRepoSection from "./components/GithubRepoSection";
 import WebsiteInspirationSection from "./components/WebsiteInspirationSection";
 import { getWebsiteInspirations } from "@/lib/websiteInspirations";
@@ -67,6 +69,7 @@ export default async function Home({
 
   // Independent of the library query: start now so all fetches overlap.
   const highlightsPromise = getHighlights();
+  const collectionsPromise = getCollections();
   const showBrowse = !savedView && filters.github !== "1";
   const githubPromise = getGithubRepos();
   const inspirationPromise = getWebsiteInspirations();
@@ -217,6 +220,7 @@ export default async function Home({
   }
 
   const highlights = await highlightsPromise;
+  const collections = await collectionsPromise;
   const githubView = filters.github === "1";
   const github = await githubPromise;
   if (github && filters.q) {
@@ -292,6 +296,8 @@ export default async function Home({
         {!savedView && (
         <Hero />
         )}
+
+        {!savedView && !githubView && !focus && <CollectionSection collections={collections} />}
 
         {!savedView && !githubView && !focus && <HighlightSection highlights={highlights} />}
 

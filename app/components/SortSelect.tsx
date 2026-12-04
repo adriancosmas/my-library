@@ -3,21 +3,33 @@
 import { useRouter, useSearchParams } from "next/navigation"
 import { ui } from "@/lib/ui"
 import { ChevronDown } from "lucide-react"
+import { useMessages } from "@/lib/i18n"
 
-const OPTIONS = [
-  { value: "newest", label: "Newest" },
-  { value: "oldest", label: "Oldest" },
-  { value: "name", label: "A–Z" },
-  { value: "popular", label: "Popular" },
+const MESSAGES = {
+  sort: "Sort",
+  newest: "Newest",
+  oldest: "Oldest",
+  aToZ: "A–Z",
+  popular: "Popular",
+} as const
+
+type MessageKey = keyof typeof MESSAGES
+
+const OPTIONS: { value: string; label: MessageKey }[] = [
+  { value: "newest", label: "newest" },
+  { value: "oldest", label: "oldest" },
+  { value: "name", label: "aToZ" },
+  { value: "popular", label: "popular" },
 ]
 
 export default function SortSelect({ value }: { value?: string }) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const t = useMessages("sortSelect", MESSAGES)
 
   return (
     <label className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-      Sort
+      {t("sort")}
       <div className="relative">
       <select
         value={OPTIONS.some((o) => o.value === value) ? value : "newest"}
@@ -32,7 +44,7 @@ export default function SortSelect({ value }: { value?: string }) {
         className={ui.select}
       >
         {OPTIONS.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
+          <option key={o.value} value={o.value}>{t(o.label)}</option>
         ))}
       </select>
       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />

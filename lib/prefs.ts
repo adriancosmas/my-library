@@ -10,6 +10,7 @@ export const PREF_DEFAULTS = {
   text: "md",
   cards: "full",
   seen: "off",
+  collections: "show",
   tools: "show",
   github: "show",
   websites: "show",

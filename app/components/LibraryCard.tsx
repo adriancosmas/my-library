@@ -12,9 +12,19 @@ import { useSavedTools } from "@/lib/useSavedTools";
 import { toast } from "sonner";
 import { useIsVisited } from "@/lib/useVisited";
 import { isOsTag } from "@/lib/os";
+import { useMessages } from "@/lib/i18n";
 
-export default function LibraryCard({ lib }: { lib: Library }) {
-  const rawTags = lib.tags.filter((t) => !isOsTag(t))
+const MESSAGES = {
+  visit: "Visit {name}",
+  toolBookmarked: "Tool bookmarked",
+  bookmarkRemoved: "Bookmark removed",
+  saveTool: "Save tool",
+  unsaveTool: "Unsave tool",
+} as const;
+
+export default function LibraryCard({ lib, from }: { lib: Library; from?: string }) {
+  const t = useMessages("toolCard", MESSAGES);
+  const rawTags = lib.tags.filter((tag) => !isOsTag(tag))
   const tags = rawTags.toSorted();
   const { isSaved, toggle } = useSavedTools();
   const [mounted, setMounted] = useState(false);
@@ -27,7 +37,7 @@ export default function LibraryCard({ lib }: { lib: Library }) {
 
   return (
     <div data-visited={visited || undefined} style={{ viewTransitionName: `card-${lib.id}` }} className="group relative flex h-full flex-col gap-4 in-data-[view=list]:flex-row in-data-[view=list]:items-center rounded-md bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-secondary">
-      <Link href={`/tools/${lib.slug}`} className="flex min-w-0 flex-1 flex-col gap-4 after:absolute after:inset-0 after:content-['']">
+      <Link href={`/tools/${lib.slug}${from ? `?from=${from}` : ""}`} className="flex min-w-0 flex-1 flex-col gap-4 after:absolute after:inset-0 after:content-['']">
         <div className="flex items-center gap-3">
           <div className="grid size-10 shrink-0 place-items-center rounded-sm bg-white/10">
             {imgError || !lib.logo_url ? (
@@ -53,12 +63,12 @@ export default function LibraryCard({ lib }: { lib: Library }) {
 
       <div className="mt-auto flex items-center justify-between gap-2 in-data-[view=list]:mt-0 in-data-[view=list]:shrink-0 sm:in-data-[view=list]:max-w-[45%] in-data-[view=list]:flex-col-reverse in-data-[view=list]:items-end in-data-[view=list]:justify-between in-data-[view=list]:self-stretch">
         <div className="card-tags flex min-w-0 flex-wrap gap-2 in-data-[view=list]:max-sm:hidden">
-          {tags.map((t) => (
+          {tags.map((tag) => (
             <span
-              key={t}
+              key={tag}
               className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground group-hover:bg-background"
             >
-              {t}
+              {tag}
             </span>
           ))}
         </div>
@@ -67,7 +77,7 @@ export default function LibraryCard({ lib }: { lib: Library }) {
           <VisitLink
             id={lib.id}
             href={withRef(lib.website_url)}
-            aria-label={`Visit ${lib.name}`}
+            aria-label={t("visit", { name: lib.name })}
             className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-all hover:bg-background hover:text-foreground active:scale-90"
           >
             <ArrowUpRight className="size-5" />
@@ -78,11 +88,11 @@ export default function LibraryCard({ lib }: { lib: Library }) {
             e.preventDefault();
             const nowSaved = !saved;
             toggle(lib.id);
-            if (nowSaved) toast.success("Tool bookmarked");
-            else toast.error("Bookmark removed");
+            if (nowSaved) toast.success(t("toolBookmarked"));
+            else toast.error(t("bookmarkRemoved"));
           }}
           className="flex size-11 shrink-0 items-center justify-center rounded-full transition-all hover:bg-background active:scale-90"
-          aria-label={saved ? "Unsave tool" : "Save tool"}
+          aria-label={saved ? t("unsaveTool") : t("saveTool")}
           aria-pressed={saved}
         >
           <Bookmark className={`size-5 transition-transform duration-200 ${saved ? "scale-110" : ""} ${saved ? "fill-current text-foreground" : "text-muted-foreground"}`} />

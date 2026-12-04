@@ -1,8 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getAllLibraries } from "@/lib/libraries";
+import { getServerT } from "@/lib/i18n-server";
 
 const TILES = 12;
+
+const MESSAGES = {
+  heading: "Just tons of resources to help your daily life and productivity",
+  curatedBy: "Curated by",
+} as const;
 
 // Rotates daily through tools that have a logo, so the wall is real and changes without editing anything.
 function pickTiles<T>(items: T[], n: number): T[] {
@@ -12,6 +18,7 @@ function pickTiles<T>(items: T[], n: number): T[] {
 }
 
 export async function Hero() {
+  const t = await getServerT("hero", MESSAGES);
   const all = await getAllLibraries();
   const tiles = pickTiles(all.filter((l) => l.logo_url), TILES);
 
@@ -19,10 +26,10 @@ export async function Hero() {
     <section className="mb-14 grid grid-cols-1 items-center gap-10 pt-4 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-14">
       <div className="min-w-0">
         <h1 className="hero-rise max-w-[24ch] break-words text-balance text-3xl sm:text-5xl font-semibold leading-[1.05] tracking-tight text-foreground">
-          Just tons of resources to help your daily life and productivity
+          {t("heading")}
         </h1>
         <p className="hero-rise mt-6 text-sm text-muted-foreground sm:text-base" style={{ animationDelay: "100ms" }}>
-          Curated by{" "}
+          {t("curatedBy")}{" "}
           <a
             href="https://tancosmas.com"
             target="_blank"

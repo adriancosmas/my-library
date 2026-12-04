@@ -7,10 +7,20 @@ import { toast } from "sonner";
 import type { WebsiteInspiration } from "@/lib/types";
 import { useSavedTools } from "@/lib/useSavedTools";
 import { withRef } from "@/lib/utils";
+import { useMessages } from "@/lib/i18n";
 
 const subscribe = () => () => {};
 
+const MESSAGES = {
+  open: "Open {name}",
+  websiteBookmarked: "Website bookmarked",
+  bookmarkRemoved: "Bookmark removed",
+  saveWebsite: "Save website",
+  unsaveWebsite: "Unsave website",
+} as const;
+
 export default function WebsiteInspirationCard({ item }: { item: WebsiteInspiration }) {
+  const t = useMessages("websiteInspirationCard", MESSAGES);
   const [logoError, setLogoError] = useState(false);
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   const { isSaved, toggle } = useSavedTools();
@@ -23,7 +33,7 @@ export default function WebsiteInspirationCard({ item }: { item: WebsiteInspirat
         href={withRef(item.website_url)}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Open ${item.name}`}
+        aria-label={t("open", { name: item.name })}
         className="absolute inset-0"
       />
       <div className="relative aspect-video overflow-hidden rounded-sm bg-secondary">
@@ -66,7 +76,7 @@ export default function WebsiteInspirationCard({ item }: { item: WebsiteInspirat
             href={withRef(item.website_url)}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Open ${item.name}`}
+            aria-label={t("open", { name: item.name })}
             className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-all hover:bg-secondary hover:text-foreground active:scale-90"
           >
             <ArrowUpRight className="size-5" />
@@ -74,11 +84,11 @@ export default function WebsiteInspirationCard({ item }: { item: WebsiteInspirat
           <button
             onClick={() => {
               toggle(item.id);
-              if (saved) toast.error("Bookmark removed");
-              else toast.success("Website bookmarked");
+              if (saved) toast.error(t("bookmarkRemoved"));
+              else toast.success(t("websiteBookmarked"));
             }}
             className="flex size-11 shrink-0 items-center justify-center rounded-full transition-all hover:bg-secondary active:scale-90"
-            aria-label={saved ? "Unsave website" : "Save website"}
+            aria-label={saved ? t("unsaveWebsite") : t("saveWebsite")}
             aria-pressed={saved}
           >
             <Bookmark

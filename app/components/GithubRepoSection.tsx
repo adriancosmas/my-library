@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { GithubRepo } from "@/lib/types";
 import { GITHUB_PAGE_SIZE, repoGroup } from "@/lib/githubRepos";
 import { ui } from "@/lib/ui";
+import { getServerT } from "@/lib/i18n-server";
 import GithubRepoCard from "./GithubRepoCard";
 import {
   Pagination,
@@ -22,7 +23,18 @@ type Props = {
 };
 
 
-export default function GithubRepoSection({ repos, error, page, sub, params }: Props) {
+const MESSAGES = {
+  heading: "GitHub Repositories",
+  tagline: "Open source repos worth a star.",
+  loadError: "Could not load repositories right now. Try again later.",
+  empty: "No repositories yet.",
+  filterAria: "Filter by subcategory",
+  all: "All",
+  noMatch: "No repositories match.",
+} as const;
+
+export default async function GithubRepoSection({ repos, error, page, sub, params }: Props) {
+  const t = await getServerT("githubRepoSection", MESSAGES);
   const href = (overrides: { gpage?: number; sub?: string | null }) => {
     const p = new URLSearchParams(params);
     // Paging one section resets the others, so only this one stays in view.
@@ -51,22 +63,22 @@ export default function GithubRepoSection({ repos, error, page, sub, params }: P
           id="github-repos-heading"
           className="text-[22px] font-semibold leading-7 tracking-tight text-foreground"
         >
-          GitHub Repositories
+          {t("heading")}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Open source repos worth a star.
+          {t("tagline")}
         </p>
       </div>
 
       {error ? (
         <p role="status" className="text-sm text-destructive">
-          Could not load repositories right now. Try again later.
+          {t("loadError")}
         </p>
       ) : repos.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No repositories yet.</p>
+        <p className="text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
         <>
-          <nav className="mb-6 flex flex-wrap gap-2" aria-label="Filter by subcategory">
+          <nav className="mb-6 flex flex-wrap gap-2" aria-label={t("filterAria")}>
             {[null, ...groups].map((name) => {
               const selected = (sub ?? null) === name;
               return (
@@ -81,14 +93,14 @@ export default function GithubRepoSection({ repos, error, page, sub, params }: P
                       : ui.chipOff
                   }`}
                 >
-                  {name ?? "All"}
+                  {name ?? t("all")}
                 </Link>
               );
             })}
           </nav>
 
           {visible.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No repositories match.</p>
+            <p className="text-sm text-muted-foreground">{t("noMatch")}</p>
           ) : (
             <div className="view-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((repo) => (

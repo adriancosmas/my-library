@@ -1,14 +1,23 @@
 import { AtSign, Github, Globe } from "lucide-react"
 import type { Library } from "@/lib/types"
+import { getServerT } from "@/lib/i18n-server"
 
 const isHttpUrl = (v?: string): v is string => !!v && /^https?:\/\//i.test(v.trim())
 
+const MESSAGES = {
+  websiteLabel: "Website",
+  threadsAria: "Developer on Threads",
+  githubAria: "Developer on GitHub",
+  websiteAria: "Developer's website",
+} as const
+
 // Links to the person behind the tool, kept apart from the tool's own Website/GitHub buttons.
-export default function DeveloperLinks({ lib }: { lib: Library }) {
+export default async function DeveloperLinks({ lib }: { lib: Library }) {
+  const t = await getServerT("developerLinks", MESSAGES)
   const links = [
-    { url: lib.author_threads_url, label: "Threads", aria: "Developer on Threads", Icon: AtSign },
-    { url: lib.author_github_url, label: "GitHub", aria: "Developer on GitHub", Icon: Github },
-    { url: lib.author_website_url, label: "Website", aria: "Developer's website", Icon: Globe },
+    { url: lib.author_threads_url, label: "Threads", aria: t("threadsAria"), Icon: AtSign },
+    { url: lib.author_github_url, label: "GitHub", aria: t("githubAria"), Icon: Github },
+    { url: lib.author_website_url, label: t("websiteLabel"), aria: t("websiteAria"), Icon: Globe },
   ].filter((l) => isHttpUrl(l.url))
 
   if (links.length === 0) return null

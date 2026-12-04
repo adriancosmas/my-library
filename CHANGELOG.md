@@ -5,6 +5,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+- Language switcher (Settings > Language): Japanese, Simplified Chinese, Spanish, Portuguese and Vietnamese for the site's own text — navigation, headings, settings, forms, toasts, empty states, aria labels and API validation messages. The choice lives in the `locale` cookie, `<html lang>` follows it, and English stays the fallback. Supabase content (tool and repository names, descriptions, tags) is not translated.
+- Collections section above the tool grid with a "Collections" heading: the first 3 collections as cards (title plus a row of up to 5 tool/repo favicons, then `+N`), and a "View all" button when there are more.
+- `/collections` lists every collection; `/collections/[slug]` shows the collection name, its description (when set) and all its tools and repos. The collection page has the grid/list switch and a 3-column grid. Back from a tool or repo opened from a collection returns to that collection.
+- Settings > Content has a "Collections" switch to hide the home page collections section.
+
+### Changed
+- Language switcher is a two-column grid of pills, each in its native name, with the current language filled and checked.
+
+### Fixed
+- Sidebar "OS" section heading is translated.
+- Category names in the sidebar and the command palette (Tools, App, Collection, Music, Streaming, Notes, UI Components, Design, Icons, website and design inspiration) are translated through a `tags` message namespace keyed by tag slug; tags without a translation keep their database name. The palette still matches the English name.
+
 ## [0.7.1] - 2026-12-03
 
 ### Changed

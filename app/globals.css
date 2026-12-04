@@ -172,6 +172,7 @@ html[data-view="list"] .view-grid {
 
 /* Accent colors. Declared before the color-vision palettes so those still win. */
 /* Home sections the visitor switched off in Settings > Content. */
+html[data-collections="hide"] [data-content="collections"],
 html[data-tools="hide"] [data-content="tools"],
 html[data-github="hide"] [data-content="github"],
 html[data-websites="hide"] [data-content="websites"] {

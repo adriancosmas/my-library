@@ -1,5 +1,6 @@
 import type { WebsiteInspiration } from "@/lib/types";
 import { WEBSITE_PAGE_SIZE } from "@/lib/websiteInspirations";
+import { getServerT } from "@/lib/i18n-server";
 import WebsiteInspirationCard from "./WebsiteInspirationCard";
 import {
   Pagination,
@@ -17,8 +18,14 @@ type Props = {
   params: URLSearchParams;
 };
 
-export default function WebsiteInspirationSection({ items, page, params }: Props) {
+const MESSAGES = {
+  heading: "Website Inspiration",
+} as const;
+
+export default async function WebsiteInspirationSection({ items, page, params }: Props) {
   if (items.length === 0) return null;
+
+  const t = await getServerT("websiteInspiration", MESSAGES);
 
   const href = (wpage: number) => {
     const p = new URLSearchParams(params);
@@ -42,7 +49,7 @@ export default function WebsiteInspirationSection({ items, page, params }: Props
           id="website-inspiration-heading"
           className="text-[22px] font-semibold leading-7 tracking-tight text-foreground"
         >
-          Website Inspiration
+          {t("heading")}
         </h2>
       </div>
       <div className="view-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

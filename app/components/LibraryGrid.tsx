@@ -15,14 +15,47 @@ import { repoGroup } from "@/lib/githubRepos"
 import { ui } from "@/lib/ui"
 import { encodeShareList, shareListMatcher } from "@/lib/shareCode"
 import type { GithubRepo, Library, WebsiteInspiration } from "@/lib/types"
+import { useMessages } from "@/lib/i18n"
 
 type Kind = "all" | "tools" | "repos" | "websites"
+
+const MESSAGES = {
+  shareLinkCopied: "Share link copied",
+  couldNotCopyLink: "Could not copy link",
+  sharedList: "Shared list · {n} items",
+  savedCount: "{n} saved",
+  addedToSaved: "Added to your saved items",
+  saveAll: "Save all",
+  mySaved: "My saved",
+  shareList: "Share list",
+  searchSaved: "Search saved",
+  clearSearch: "Clear search",
+  all: "All",
+  tools: "Tools",
+  websites: "Websites",
+  filterByCategory: "Filter by category",
+  allCategories: "All categories",
+  nothingMatches: "Nothing matches \"{query}\"",
+  nothingHereYet: "Nothing here yet",
+  tryFewerWords: "Try fewer words or another spelling.",
+  noToolsFitFilters: "No tools fit these filters.",
+  showAllTools: "Show all tools",
+  githubRepositories: "GitHub Repositories",
+  websiteInspiration: "Website Inspiration",
+  shelfEmpty: "Your shelf is empty",
+  shelfEmptyText: "Tap the bookmark on any tool or repo and it lands here.",
+  findSomethingToSave: "Find something to save",
+  noMatchInSaved: "No match in your saved",
+  changeClearFilters: "Change or clear the filters to see everything you saved.",
+  clearFilters: "Clear filters",
+} as const;
 
 const subscribe = () => () => {}
 
 const repoTags = (r: GithubRepo) => (r.tags?.length ? r.tags : [repoGroup(r)])
 
 export default function LibraryGrid({ libraries, repos = [], websites = [] }: { libraries: Library[]; repos?: GithubRepo[]; websites?: WebsiteInspiration[] }) {
+  const t = useMessages("libraryGrid", MESSAGES);
   const searchParams = useSearchParams()
   const { saved, saveMany } = useSavedTools()
   const mounted = useSyncExternalStore(subscribe, () => true, () => false)
@@ -94,9 +127,9 @@ export default function LibraryGrid({ libraries, repos = [], websites = [] }: { 
     const url = `${window.location.origin}/?list=${code}`
     try {
       await navigator.clipboard.writeText(url)
-      toast.success("Share link copied")
+      toast.success(t("shareLinkCopied"))
     } catch {
-      toast.error("Could not copy link")
+      toast.error(t("couldNotCopyLink"))
     }
   }
 
@@ -110,7 +143,7 @@ export default function LibraryGrid({ libraries, repos = [], websites = [] }: { 
         <>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
-              {isShared ? `Shared list · ${savedTotal} items` : `${savedTotal} saved`}
+              {isShared ? t("sharedList", { n: savedTotal }) : t("savedCount", { n: savedTotal })}
             </p>
             {isShared ? (
               <div className="flex gap-2">
@@ -118,16 +151,16 @@ export default function LibraryGrid({ libraries, repos = [], websites = [] }: { 
                   className={ui.button}
                   onClick={() => {
                     saveMany([...savedLibs, ...savedRepos, ...savedSites].map((l) => l.id))
-                    toast.success("Added to your saved items")
+                    toast.success(t("addedToSaved"))
                   }}
                 >
-                  <Bookmark className="size-4" /> Save all
+                  <Bookmark className="size-4" /> {t("saveAll")}
                 </button>
-                <Link href="/?saved=1" className={ui.button}>My saved</Link>
+                <Link href="/?saved=1" className={ui.button}>{t("mySaved")}</Link>
               </div>
             ) : (
               <button className={ui.button} onClick={share}>
-                <Link2 className="size-4" /> Share list
+                <Link2 className="size-4" /> {t("shareList")}
               </button>
             )}
           </div>
@@ -139,14 +172,14 @@ export default function LibraryGrid({ libraries, repos = [], websites = [] }: { 
                 type="search"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Search saved"
-                aria-label="Search saved"
+                placeholder={t("searchSaved")}
+                aria-label={t("searchSaved")}
                 className={ui.fieldInput}
               />
               {text && (
                 <button
                   onClick={() => setText("")}
-                  aria-label="Clear search"
+                  aria-label={t("clearSearch")}
                   className="grid size-6 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-foreground"
                 >
                   <X className="size-4" />
@@ -161,7 +194,7 @@ export default function LibraryGrid({ libraries, repos = [], websites = [] }: { 
                 aria-pressed={kind === k}
                 className={`${ui.chip} ${kind === k ? ui.chipOn : ui.chipOff}`}
               >
-                {k === "all" ? "All" : k === "tools" ? "Tools" : k === "repos" ? "GitHub" : "Websites"}
+                {k === "all" ? t("all") : k === "tools" ? t("tools") : k === "repos" ? "GitHub" : t("websites")}
               </button>
             ))}
 
@@ -170,10 +203,10 @@ export default function LibraryGrid({ libraries, repos = [], websites = [] }: { 
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  aria-label="Filter by category"
+                  aria-label={t("filterByCategory")}
                   className={ui.select}
                 >
-                  <option value="">All categories</option>
+                  <option value="">{t("allCategories")}</option>
                   {categories.map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
@@ -199,11 +232,11 @@ export default function LibraryGrid({ libraries, repos = [], websites = [] }: { 
               variant="search"
               className="col-span-full"
               icon={<SearchX className="size-6" />}
-              title={query ? `Nothing matches "${query}"` : "Nothing here yet"}
-              text={query ? "Try fewer words or another spelling." : "No tools fit these filters."}
+              title={query ? t("nothingMatches", { query }) : t("nothingHereYet")}
+              text={query ? t("tryFewerWords") : t("noToolsFitFilters")}
             >
               <Link href="/" className={ui.emptyAction}>
-                {query ? "Clear search" : "Show all tools"}
+                {query ? t("clearSearch") : t("showAllTools")}
               </Link>
             </EmptyState>
           )}
@@ -214,7 +247,7 @@ export default function LibraryGrid({ libraries, repos = [], websites = [] }: { 
         <>
           {filtered.length > 0 && (
             <section aria-labelledby="saved-tools">
-              <h2 id="saved-tools" className={heading}>Tools</h2>
+              <h2 id="saved-tools" className={heading}>{t("tools")}</h2>
               <div className={`mt-4 ${grid}`}>
                 {filtered.map((lib, i) => (
                   <div key={lib.id} className="animate-fade-up" style={fade(i)}>
@@ -227,7 +260,7 @@ export default function LibraryGrid({ libraries, repos = [], websites = [] }: { 
 
           {filteredRepos.length > 0 && (
             <section aria-labelledby="saved-repos">
-              <h2 id="saved-repos" className={heading}>GitHub Repositories</h2>
+              <h2 id="saved-repos" className={heading}>{t("githubRepositories")}</h2>
               <div className={`mt-4 ${grid}`}>
                 {filteredRepos.map((repo, i) => (
                   <div key={repo.id} className="animate-fade-up" style={fade(i)}>
@@ -240,7 +273,7 @@ export default function LibraryGrid({ libraries, repos = [], websites = [] }: { 
 
           {filteredSites.length > 0 && (
             <section aria-labelledby="saved-websites">
-              <h2 id="saved-websites" className={heading}>Website Inspiration</h2>
+              <h2 id="saved-websites" className={heading}>{t("websiteInspiration")}</h2>
               <div className={`mt-4 ${grid}`}>
                 {filteredSites.map((item, i) => (
                   <div key={item.id} className="animate-fade-up" style={fade(i)}>
@@ -257,26 +290,26 @@ export default function LibraryGrid({ libraries, repos = [], websites = [] }: { 
                 <EmptyState
                   variant="shelf"
                   icon={<Bookmark className="size-6" />}
-                  title="Your shelf is empty"
-                  text="Tap the bookmark on any tool or repo and it lands here."
+                  title={t("shelfEmpty")}
+                  text={t("shelfEmptyText")}
                 >
                   <Link href="/" className={ui.emptyAction}>
-                    Find something to save
+                    {t("findSomethingToSave")}
                   </Link>
                 </EmptyState>
               ) : (
                 <EmptyState
                   variant="filtered"
                   icon={<SearchX className="size-6" />}
-                  title="No match in your saved"
-                  text="Change or clear the filters to see everything you saved."
+                  title={t("noMatchInSaved")}
+                  text={t("changeClearFilters")}
                 >
                   {hasFilter && (
                     <button
                       onClick={() => { setText(""); setKind("all"); setCategory("") }}
                       className={ui.emptyAction}
                     >
-                      Clear filters
+                      {t("clearFilters")}
                     </button>
                   )}
                 </EmptyState>

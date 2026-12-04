@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
+import { Suspense } from "react"
 import { notFound } from "next/navigation"
-import { ArrowUpRight, ChevronLeft } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
+import BackLink from "@/app/components/BackLink"
 import LibraryCard from "@/app/components/LibraryCard"
 import VisitLink from "@/app/components/VisitLink"
 import SaveButton from "@/app/components/SaveButton"
@@ -13,10 +15,19 @@ import { getAllLibraries, getLibraryBySlug, getRelated, tagToParam } from "@/lib
 import { SITE_URL, SITE_BRAND } from "@/lib/site"
 import { withRef } from "@/lib/utils"
 import { isOsTag } from "@/lib/os"
+import { getServerT } from "@/lib/i18n-server"
 
 export const revalidate = 3600
 
 type Props = { params: Promise<{ slug: string }> }
+
+const MESSAGES = {
+  backLink: "All tools",
+  visitWebsite: "Visit website",
+  tagsAria: "Tags",
+  availableOn: "Available on",
+  similarTools: "Similar tools",
+} as const
 
 export async function generateStaticParams() {
   const all = await getAllLibraries()
@@ -42,6 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ToolPage({ params }: Props) {
+  const t = await getServerT("tool", MESSAGES)
   const { slug } = await params
   const lib = await getLibraryBySlug(slug)
   if (!lib) notFound()
@@ -81,9 +93,7 @@ export default async function ToolPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
-      <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
-        <ChevronLeft className="size-4" /> All tools
-      </Link>
+      <Suspense fallback={null}><BackLink href="/" label={t("backLink")} /></Suspense>
 
       <header className="-mx-4 mt-4 flex flex-wrap items-center gap-x-3 gap-y-3 bg-background/80 px-4 py-3 backdrop-blur sm:sticky sm:top-14 sm:z-20 sm:-mx-6 sm:gap-x-4 sm:px-6 lg:top-0">
         <div className="grid size-12 shrink-0 sm:size-16 place-items-center rounded-md bg-white/10">
@@ -103,14 +113,14 @@ export default async function ToolPage({ params }: Props) {
             href={withRef(lib.website_url)}
             className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 sm:flex-none text-sm font-medium text-primary-foreground transition-all hover:opacity-90 active:scale-95"
           >
-            Visit website <ArrowUpRight className="size-4" />
+            {t("visitWebsite")} <ArrowUpRight className="size-4" />
           </VisitLink>
         )}
         </div>
       </header>
 
       {categories.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-2" aria-label="Tags">
+        <ul className="mt-2 flex flex-wrap gap-2" aria-label={t("tagsAria")}>
           {categories.map((t) => (
             <li key={t}>
               <Link
@@ -127,7 +137,7 @@ export default async function ToolPage({ params }: Props) {
       {platforms.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span id="platforms" className="text-xs text-muted-foreground">
-            Available on
+            {t("availableOn")}
           </span>
           <ul className="flex flex-wrap gap-2" aria-labelledby="platforms">
             {platforms.map((t) => (
@@ -166,7 +176,7 @@ export default async function ToolPage({ params }: Props) {
       {related.length > 0 && (
         <section className="mt-16" aria-labelledby="related">
           <h2 id="related" className="text-[22px] font-semibold leading-7 tracking-tight text-foreground">
-            Similar tools
+            {t("similarTools")}
           </h2>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((r) => (

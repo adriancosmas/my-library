@@ -1,9 +1,16 @@
 import type { Highlight } from "@/lib/types";
 import Image from "next/image";
 import { withRef } from "@/lib/utils";
+import { getServerT } from "@/lib/i18n-server";
 
-export default function HighlightSection({ highlights }: { highlights: Highlight[] }) {
+const MESSAGES = {
+  categoryFallback: "Tools",
+} as const;
+
+export default async function HighlightSection({ highlights }: { highlights: Highlight[] }) {
   if (highlights.length === 0) return null;
+
+  const t = await getServerT("highlight", MESSAGES);
 
   // console.log(highlights);
 
@@ -63,7 +70,7 @@ export default function HighlightSection({ highlights }: { highlights: Highlight
                         {lib.name}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        {lib.category || "Tools"}
+                        {lib.category || t("categoryFallback")}
                       </span>
                     </div>
                   </div>

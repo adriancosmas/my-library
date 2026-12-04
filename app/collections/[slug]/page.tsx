@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ChevronLeft } from "lucide-react"
 import LibraryCard from "@/app/components/LibraryCard"
+import Linkify from "@/app/components/Linkify"
 import { ViewSwitch } from "@/app/components/PrefToggles"
 import GithubRepoCard from "@/app/components/GithubRepoCard"
 import { getCollectionBySlug } from "@/lib/collections"
@@ -41,7 +42,11 @@ export default async function CollectionPage({ params }: Props) {
         <ChevronLeft className="size-4" /> {t("backLink")}
       </Link>
       <h1 className="mt-4 text-balance text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{c.name}</h1>
-      {c.description ? <p className="mt-2 max-w-[65ch] text-muted-foreground">{c.description}</p> : null}
+      {c.description ? (
+        <p className="mt-2 max-w-[65ch] text-muted-foreground">
+          <Linkify text={c.description} />
+        </p>
+      ) : null}
       <div className="mt-8 flex justify-end">
         <ViewSwitch />
       </div>

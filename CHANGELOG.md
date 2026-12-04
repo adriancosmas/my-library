@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-04
+
+### Added
+- Links in a collection's description (with or without `https://`, e.g. `byearc.com`) are clickable, underlined in the accent color with an arrow icon, and open in a new tab.
+
 ## [0.9.1] - 2026-12-04
 
 ### Changed

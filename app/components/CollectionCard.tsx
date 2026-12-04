@@ -17,18 +17,18 @@ export default function CollectionCard({ collection: c }: { collection: Collecti
         {shown.map((item) => (
           <li
             key={item.id}
-            className="relative aspect-square min-w-0 max-w-10 flex-1 overflow-hidden rounded-sm bg-white/10"
+            className="relative aspect-square min-w-0 flex-1 overflow-hidden rounded-md bg-white/10"
           >
             {item.logo_url ? (
-              <Image src={item.logo_url} alt="" fill sizes="40px" className="object-contain p-2" unoptimized />
+              <Image src={item.logo_url} alt="" fill sizes="(min-width: 640px) 80px, 20vw" className="object-contain p-[18%]" unoptimized />
             ) : (
-              <span className="grid size-full place-items-center text-base font-semibold text-foreground">
+              <span className="grid size-full place-items-center text-xl font-semibold text-foreground">
                 {item.name.charAt(0).toUpperCase()}
               </span>
             )}
           </li>
         ))}
-        {extra > 0 ? <li className="shrink-0 text-sm tabular-nums text-muted-foreground">+{extra}</li> : null}
+        {extra > 0 ? <li className="shrink-0 text-lg font-medium tabular-nums text-muted-foreground">+{extra}</li> : null}
       </ul>
     </Link>
   );

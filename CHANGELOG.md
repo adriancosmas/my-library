@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-04
+
 ### Added
 - Language switcher (Settings > Language): Japanese, Simplified Chinese, Spanish, Portuguese and Vietnamese for the site's own text — navigation, headings, settings, forms, toasts, empty states, aria labels and API validation messages. The choice lives in the `locale` cookie, `<html lang>` follows it, and English stays the fallback. Supabase content (tool and repository names, descriptions, tags) is not translated.
 - Collections section above the tool grid with a "Collections" heading: the first 3 collections as cards (title plus a row of up to 5 tool/repo favicons, then `+N`), and a "View all" button when there are more.

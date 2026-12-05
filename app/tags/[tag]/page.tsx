@@ -3,7 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ChevronLeft } from "lucide-react"
 import LibraryCard from "@/app/components/LibraryCard"
-import { getAllLibraries, tagToParam } from "@/lib/libraries"
+import { getAllLibraries, tagToParam, MIN_INDEXABLE_TAG_TOOLS } from "@/lib/libraries"
 import { SITE_URL, SITE_BRAND } from "@/lib/site"
 import type { Library } from "@/lib/types"
 import { getServerT } from "@/lib/i18n-server"
@@ -51,6 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/tags/${tag}` },
+    ...(found.libs.length < MIN_INDEXABLE_TAG_TOOLS && { robots: { index: false, follow: true } }),
     openGraph: { type: "website", title, description, url: `/tags/${tag}` },
     twitter: { card: "summary_large_image", title, description },
   }

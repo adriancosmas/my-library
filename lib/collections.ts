@@ -1,8 +1,16 @@
 import { getSupabaseClient } from "./supabaseClient";
-import { getRequestLocale } from "./i18n-server";
 
 export type CollectionItem = { id: string; kind: "tool" | "repo"; name: string; href: string; logo_url: string | null };
-export type Collection = { id: string; name: string; slug: string; description: string | null; items: CollectionItem[] };
+/** Locale → translated name/description. A missing locale or field keeps the stored English text. */
+export type CollectionTranslations = Record<string, { name?: string; description?: string } | undefined> | null;
+export type Collection = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  translations: CollectionTranslations;
+  items: CollectionItem[];
+};
 
 type Ref = { id: string; name: string; slug: string; logo_url: string | null };
 type Row = {
@@ -10,17 +18,16 @@ type Row = {
   name: string;
   slug: string;
   description: string | null;
-  /** Locale → translated name/description. A missing locale or field keeps the stored English text. */
-  translations: Record<string, { name?: string; description?: string } | undefined> | null;
+  translations: CollectionTranslations;
   collection_items: { position: number; library: Ref | null; repo: Ref | null }[];
 };
 
 // Never throws: the section just hides.
-// Name and description follow the visitor's language (see `getRequestLocale`).
+// Name and description stay English here; `translations` goes to the client, which
+// picks the visitor's language (see `LocalizedText`) so pages stay cacheable.
 export async function getCollections(): Promise<Collection[]> {
   const client = getSupabaseClient();
   if (!client) return [];
-  const locale = await getRequestLocale();
   const { data, error } = await client
     .from("collections")
     .select(
@@ -33,12 +40,12 @@ export async function getCollections(): Promise<Collection[]> {
   }
   return (data as unknown as Row[])
     .map((c) => {
-      const translated = c.translations?.[locale];
       return {
         id: c.id,
-        name: translated?.name || c.name,
+        name: c.name,
         slug: c.slug,
-        description: translated?.description || c.description,
+        description: c.description,
+        translations: c.translations,
         items: [...c.collection_items]
           .sort((a, b) => a.position - b.position)
           .flatMap((i): CollectionItem[] =>
@@ -55,4 +62,13 @@ export async function getCollections(): Promise<Collection[]> {
 
 export async function getCollectionBySlug(slug: string): Promise<Collection | null> {
   return (await getCollections()).find((c) => c.slug === slug) ?? null;
+}
+
+// Slugs only, without reading the request locale, so static routes such as the sitemap stay static.
+export async function getCollectionSlugs(): Promise<string[]> {
+  const client = getSupabaseClient();
+  if (!client) return [];
+  const { data, error } = await client.from("collections").select("slug");
+  if (error || !data) return [];
+  return data.map((c: { slug: string }) => c.slug);
 }

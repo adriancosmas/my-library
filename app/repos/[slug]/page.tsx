@@ -124,7 +124,8 @@ export default async function RepoPage({ params }: Props) {
         </div>
       </header>
 
-      <ul className="mt-2 flex flex-wrap items-center gap-2" aria-label={t("detailsAria")}>
+      <span id="repo-details-label" hidden>{t("detailsAria")}</span>
+      <ul className="mt-2 flex flex-wrap items-center gap-2" aria-labelledby="repo-details-label">
         {(categories.length ? categories : [group]).map((t, i) => {
           const chip = `rounded-full px-3 py-1 text-xs font-medium transition-colors ${
             i === 0

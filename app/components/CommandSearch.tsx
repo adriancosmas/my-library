@@ -5,7 +5,9 @@ import {
   type ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import Image from "next/image";
@@ -53,11 +55,9 @@ function ToolLogo({ src }: { src?: string }) {
 }
 
 export default function CommandSearch({
-  tools,
   tags,
   children,
 }: {
-  tools: SearchableTool[];
   tags: string[];
   children: ReactNode;
 }) {
@@ -65,7 +65,21 @@ export default function CommandSearch({
   const [open, setOpen] = useState(false);
   const t = useMessages("commandSearch", MESSAGES);
   const tagLabel = useTagLabel();
+  const [tools, setTools] = useState<SearchableTool[]>([]);
+  const requested = useRef(false);
   const openSearch = useCallback(() => setOpen(true), []);
+
+  // Load the tool index the first time the palette opens instead of shipping it with every page.
+  useEffect(() => {
+    if (!open || requested.current) return;
+    requested.current = true;
+    fetch("/search-index.json")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data: SearchableTool[]) => setTools(data))
+      .catch(() => {
+        requested.current = false;
+      });
+  }, [open]);
   const context = useMemo(() => ({ openSearch }), [openSearch]);
 
   const items = useMemo<CommandItem[]>(

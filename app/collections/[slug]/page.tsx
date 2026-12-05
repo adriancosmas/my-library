@@ -3,10 +3,11 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ChevronLeft } from "lucide-react"
 import LibraryCard from "@/app/components/LibraryCard"
-import Linkify from "@/app/components/Linkify"
+import CollectionDescription from "@/app/components/CollectionDescription"
+import { LocalizedText } from "@/lib/i18n"
 import { ViewSwitch } from "@/app/components/PrefToggles"
 import GithubRepoCard from "@/app/components/GithubRepoCard"
-import { getCollectionBySlug } from "@/lib/collections"
+import { getCollectionBySlug, getCollectionSlugs } from "@/lib/collections"
 import { getLibrariesByIds } from "@/lib/libraries"
 import { getGithubRepos } from "@/lib/githubRepos"
 import { getServerT } from "@/lib/i18n-server"
@@ -18,6 +19,10 @@ type Props = { params: Promise<{ slug: string }> }
 const MESSAGES = {
   backLink: "Home",
 } as const
+
+export async function generateStaticParams() {
+  return (await getCollectionSlugs()).map((slug) => ({ slug }))
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
@@ -41,10 +46,10 @@ export default async function CollectionPage({ params }: Props) {
       <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
         <ChevronLeft className="size-4" /> {t("backLink")}
       </Link>
-      <h1 className="mt-4 text-balance text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{c.name}</h1>
+      <h1 className="mt-4 text-balance text-3xl font-bold tracking-tight text-foreground sm:text-4xl"><LocalizedText value={c.name} translations={c.translations} field="name" /></h1>
       {c.description ? (
         <p className="mt-2 max-w-[65ch] text-muted-foreground">
-          <Linkify text={c.description} />
+          <CollectionDescription text={c.description} translations={c.translations} />
         </p>
       ) : null}
       <div className="mt-8 flex justify-end">

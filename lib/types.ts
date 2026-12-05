@@ -18,6 +18,28 @@ export type Library = {
   click_count?: number;
 };
 
+/** A `libraries` / `library_with_tags` row as Supabase returns it; nullable columns come back as null. */
+export type LibraryRow = {
+  id: string | number;
+  name: string;
+  slug: string;
+  description?: string | null;
+  framework: string;
+  website_url?: string | null;
+  github_url?: string | null;
+  author_threads_url?: string | null;
+  author_github_url?: string | null;
+  author_website_url?: string | null;
+  logo_url?: string | null;
+  og_image_url?: string | null;
+  created_at?: string | null;
+  click_count?: number | null;
+  /** Present on `library_with_tags`. */
+  tags?: (string | null)[] | null;
+  /** Present when selected as `library_tags(tags(name))`. */
+  library_tags?: { tags: { name: string } | null }[] | null;
+};
+
 export type LibraryFilters = {
   q?: string;
   framework?: string;

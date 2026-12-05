@@ -56,7 +56,8 @@ export default async function FeedbackPage() {
           </ul>
         </section>
 
-        <section aria-label={t("formAria")} className="flex flex-col rounded-xl bg-card p-5 sm:p-7">
+        <section aria-labelledby="feedback-form-label" className="flex flex-col rounded-xl bg-card p-5 sm:p-7">
+          <span id="feedback-form-label" hidden>{t("formAria")}</span>
           <FeedbackForm />
         </section>
       </div>

@@ -2,10 +2,10 @@ import { unstable_cache } from "next/cache"
 import { getSupabaseClient } from "./supabaseClient"
 import { GITHUB_FRAMEWORK } from "./githubRepos"
 import { SAMPLE_LIBRARIES } from "./sampleData"
-import type { Library } from "./types"
+import type { Library, LibraryRow } from "./types"
 
 // Rows come from either `library_with_tags` (tags array) or `libraries` (no tags).
-export function mapLibrary(row: any, tags?: string[]): Library {
+export function mapLibrary(row: LibraryRow, tags?: string[]): Library {
   const rowTags: unknown = tags ?? row.tags
   return {
     id: String(row.id),
@@ -20,15 +20,31 @@ export function mapLibrary(row: any, tags?: string[]): Library {
     author_website_url: row.author_website_url ?? undefined,
     logo_url: row.logo_url ?? undefined,
     og_image_url: row.og_image_url ?? undefined,
-    tags: Array.isArray(rowTags) ? rowTags.filter(Boolean) : [],
+    tags: Array.isArray(rowTags) ? rowTags.filter((t): t is string => typeof t === "string" && t.length > 0) : [],
     created_at: row.created_at ?? undefined,
     click_count: typeof row.click_count === "number" ? row.click_count : undefined,
   }
 }
 
+// Tag names from a row selected with `library_tags(tags(name))`.
+const tagNames = (row: LibraryRow): string[] =>
+  (row.library_tags ?? []).flatMap((r) => (r?.tags?.name ? [r.tags.name] : []))
+
 export const tagToParam = (tag: string) => tag.toLowerCase().replace(/\s+/g, "-")
 
+// Tag pages with fewer tools are too thin to index; they stay reachable but get noindex and no sitemap entry.
+export const MIN_INDEXABLE_TAG_TOOLS = 3
+
+export function indexableTagParams(all: Library[]): string[] {
+  const counts = new Map<string, number>()
+  for (const l of all) for (const p of new Set(l.tags.map(tagToParam))) counts.set(p, (counts.get(p) ?? 0) + 1)
+  return [...counts].filter(([, n]) => n >= MIN_INDEXABLE_TAG_TOOLS).map(([p]) => p)
+}
+
 // Whole directory, cached: feeds sitemap, static params, tag chips and related tools.
+/** Cache tag of `getAllLibraries`; `/api/revalidate` expires it when content changes. */
+export const LIBRARIES_CACHE_TAG = "libraries"
+
 export const getAllLibraries = unstable_cache(
   async (): Promise<Library[]> => {
     const client = getSupabaseClient()
@@ -45,7 +61,8 @@ export const getAllLibraries = unstable_cache(
     return data.map((r) => mapLibrary(r))
   },
   ["all-libraries"],
-  { revalidate: 3600 }
+  // The hour is a fallback: `/api/revalidate` refreshes it as soon as Supabase reports a change.
+  { revalidate: 3600, tags: [LIBRARIES_CACHE_TAG] }
 )
 
 export async function getLibraryBySlug(slug: string): Promise<Library | null> {
@@ -63,8 +80,7 @@ export async function getLibraryBySlug(slug: string): Promise<Library | null> {
     return null
   }
   if (!data) return null
-  const tags = ((data as any).library_tags ?? []).map((r: any) => r?.tags?.name).filter(Boolean)
-  return mapLibrary(data, tags)
+  return mapLibrary(data as LibraryRow, tagNames(data as LibraryRow))
 }
 
 // Uncached, so rows just added to a collection show up at once (unlike `getAllLibraries`).
@@ -80,7 +96,7 @@ export async function getLibrariesByIds(ids: string[]): Promise<Library[]> {
     console.warn("getLibrariesByIds failed:", error?.message)
     return []
   }
-  return data.map((r: any) => mapLibrary(r, (r.library_tags ?? []).map((t: any) => t?.tags?.name).filter(Boolean)))
+  return (data as LibraryRow[]).map((r) => mapLibrary(r, tagNames(r)))
 }
 
 export function getRelated(lib: Library, all: Library[], limit = 3): Library[] {

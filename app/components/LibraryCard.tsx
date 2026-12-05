@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useHydrated } from "@/lib/hooks/use-hydrated";
 import type { Library } from "@/lib/types";
 import { Bookmark, ArrowUpRight } from "lucide-react";
 import VisitLink from "./VisitLink";
@@ -27,11 +28,9 @@ export default function LibraryCard({ lib, from }: { lib: Library; from?: string
   const rawTags = lib.tags.filter((tag) => !isOsTag(tag))
   const tags = rawTags.toSorted();
   const { isSaved, toggle } = useSavedTools();
-  const [mounted, setMounted] = useState(false);
   const [imgError, setImgError] = useState(false);
 
-  useEffect(() => { setMounted(true) }, []);
-
+  const mounted = useHydrated();
   const saved = mounted && isSaved(lib.id);
   const visited = useIsVisited(lib.id);
 

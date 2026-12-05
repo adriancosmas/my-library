@@ -9,8 +9,6 @@ import CommandSearch from "./components/CommandSearch";
 import { SITE_URL, SITE_NAME, SITE_BRAND, SITE_DESCRIPTION } from "@/lib/site";
 import { isOsTag } from "@/lib/os";
 import { PREF_NAMES } from "@/lib/prefs";
-import { getRequestLocale } from "@/lib/i18n-server";
-import { messagesFor } from "@/lib/messages";
 import { getAllLibraries, topTags } from "@/lib/libraries";
 
 const inter = Inter({
@@ -34,11 +32,6 @@ const jsonLd = {
   url: SITE_URL,
   description: SITE_DESCRIPTION,
   author: { "@type": "Person", name: "Cosmas", url: "https://tancosmas.com" },
-  potentialAction: {
-    "@type": "SearchAction",
-    target: `${SITE_URL}/?q={search_term_string}`,
-    "query-input": "required name=search_term_string",
-  },
 };
 
 export const metadata: Metadata = {
@@ -72,11 +65,9 @@ export default async function RootLayout({
   const libraries = await getAllLibraries();
   const osTags = [...new Set(libraries.flatMap((l) => l.tags).filter(isOsTag))];
   const tags = topTags(libraries, 12 + osTags.length).filter((t) => !isOsTag(t)).slice(0, 12);
-  const tools = libraries.map(({ name, slug, description, tags, logo_url }) => ({ name, slug, description, tags, logo_url }));
-  const locale = await getRequestLocale();
 
   return (
-    <html lang={locale} className="max-lg:overflow-y-scroll lg:h-full" suppressHydrationWarning>
+    <html lang="en" className="max-lg:overflow-y-scroll lg:h-full" suppressHydrationWarning>
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <script dangerouslySetInnerHTML={{
@@ -84,8 +75,8 @@ export default async function RootLayout({
         }} />
       </head>
       <body className={`${inter.variable} ${serif.variable} antialiased lg:h-full lg:bg-frame`}>
-        <Providers locale={locale} messages={messagesFor(locale)}>
-        <CommandSearch tools={tools} tags={topTags(libraries, 30)}>
+        <Providers>
+        <CommandSearch tags={topTags(libraries, 30)}>
         <div className="mx-auto flex min-h-screen w-full max-w-[1600px] lg:h-full lg:min-h-0 lg:overflow-hidden">
           <Suspense fallback={null}><Sidebar tags={tags} osTags={osTags} /></Suspense>
           <PageViewTracker />

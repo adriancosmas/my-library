@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto"
 import { NextResponse } from "next/server"
+import { rejectCrossOrigin } from "@/lib/same-origin"
 import { getSupabaseClient } from "@/lib/supabaseClient"
 
 const BOT = /bot|crawl|spider|slurp|headless|preview|lighthouse|curl|wget|python|node-fetch/i
@@ -11,6 +12,8 @@ function device(ua: string) {
 }
 
 export async function POST(req: Request) {
+  const forbidden = rejectCrossOrigin(req)
+  if (forbidden) return forbidden
   const ua = req.headers.get("user-agent") ?? ""
   if (!ua || BOT.test(ua)) return new NextResponse(null, { status: 204 })
 

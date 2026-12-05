@@ -1,6 +1,6 @@
 "use client"
 
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { ui } from "@/lib/ui"
 import { ChevronDown } from "lucide-react"
 import { useMessages } from "@/lib/i18n"
@@ -24,7 +24,6 @@ const OPTIONS: { value: string; label: MessageKey }[] = [
 
 export default function SortSelect({ value }: { value?: string }) {
   const router = useRouter()
-  const searchParams = useSearchParams()
   const t = useMessages("sortSelect", MESSAGES)
 
   return (
@@ -34,7 +33,8 @@ export default function SortSelect({ value }: { value?: string }) {
       <select
         value={OPTIONS.some((o) => o.value === value) ? value : "newest"}
         onChange={(e) => {
-          const params = new URLSearchParams(Array.from(searchParams.entries()))
+          // Read at change time: `useSearchParams` would drop this control from static HTML.
+          const params = new URLSearchParams(window.location.search)
           if (e.target.value === "newest") params.delete("sort")
           else params.set("sort", e.target.value)
           params.delete("page")

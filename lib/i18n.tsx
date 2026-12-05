@@ -21,6 +21,7 @@ export type LocaleMessages = Record<string, Partial<Messages>>;
 type LocaleContextValue = {
   locale?: string;
   messages: LocaleMessages;
+  setLocale?: (locale: string) => void;
 };
 
 const NO_MESSAGES: LocaleMessages = {};
@@ -41,16 +42,65 @@ export interface LocaleProviderProps {
    * a new object each render gives every translated component a new `t`.
    */
   messages?: LocaleMessages;
+  /** Switches the language in place (see `Providers`). */
+  setLocale?: (locale: string) => void;
   children: ReactNode;
 }
 
-export function LocaleProvider({ locale, messages = NO_MESSAGES, children }: LocaleProviderProps) {
-  const value = useMemo(() => ({ locale, messages }), [locale, messages]);
+export function LocaleProvider({ locale, messages = NO_MESSAGES, setLocale, children }: LocaleProviderProps) {
+  const value = useMemo(() => ({ locale, messages, setLocale }), [locale, messages, setLocale]);
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }
 
-export function useLocale(): { locale?: string } {
-  return { locale: useContext(LocaleContext).locale };
+export function useLocale(): { locale?: string; setLocale?: (locale: string) => void } {
+  const { locale, setLocale } = useContext(LocaleContext);
+  return { locale, setLocale };
+}
+
+function fill(template: string, values: Record<string, string | number> | undefined, locale?: string) {
+  if (!values) return template;
+  return template.replace(/\{(\w+)\}/g, (match, name: string) => {
+    const value = values[name];
+    if (value === undefined) return match;
+    return typeof value === "number" ? formatNumber(value, locale) : value;
+  });
+}
+
+/**
+ * One translated message, for server components. The server renders the English
+ * `fallback` so pages stay static and cacheable; the client swaps in the visitor's
+ * language once it is known. Built by `getServerT`, rarely used directly.
+ */
+export function Msg({
+  ns,
+  k,
+  fallback,
+  values,
+}: {
+  ns: string;
+  k: string;
+  fallback: string;
+  values?: Record<string, string | number>;
+}) {
+  const { locale, messages } = useContext(LocaleContext);
+  return fill(messages[ns]?.[k] ?? fallback, values, locale);
+}
+
+/**
+ * Text stored in the database with per-locale overrides, such as a collection's
+ * name: `translations[locale][field]` when present, else the English `value`.
+ */
+export function LocalizedText({
+  value,
+  translations,
+  field,
+}: {
+  value: string;
+  translations?: Record<string, Record<string, string | undefined> | undefined> | null;
+  field: string;
+}) {
+  const { locale } = useContext(LocaleContext);
+  return (locale && translations?.[locale]?.[field]) || value;
 }
 
 /**
@@ -76,13 +126,7 @@ export function useMessages<T extends Messages>(
 
   return useCallback(
     (key: keyof T & string, values?: Record<string, string | number>) => {
-      const template = stableLabels?.[key] ?? provided?.[key] ?? defaults[key];
-      if (!values) return template;
-      return template.replace(/\{(\w+)\}/g, (match, name: string) => {
-        const value = values[name];
-        if (value === undefined) return match;
-        return typeof value === "number" ? formatNumber(value, locale) : value;
-      });
+      return fill(stableLabels?.[key] ?? provided?.[key] ?? defaults[key], values, locale);
     },
     [defaults, stableLabels, locale, provided],
   );

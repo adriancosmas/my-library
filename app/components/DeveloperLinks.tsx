@@ -1,6 +1,8 @@
+"use client"
+
 import { AtSign, Github, Globe } from "lucide-react"
 import type { Library } from "@/lib/types"
-import { getServerT } from "@/lib/i18n-server"
+import { useMessages } from "@/lib/i18n"
 
 const isHttpUrl = (v?: string): v is string => !!v && /^https?:\/\//i.test(v.trim())
 
@@ -12,8 +14,9 @@ const MESSAGES = {
 } as const
 
 // Links to the person behind the tool, kept apart from the tool's own Website/GitHub buttons.
-export default async function DeveloperLinks({ lib }: { lib: Library }) {
-  const t = await getServerT("developerLinks", MESSAGES)
+// Client component: its aria-labels follow the visitor's language without making the page dynamic.
+export default function DeveloperLinks({ lib }: { lib: Library }) {
+  const t = useMessages("developerLinks", MESSAGES)
   const links = [
     { url: lib.author_threads_url, label: "Threads", aria: t("threadsAria"), Icon: AtSign },
     { url: lib.author_github_url, label: "GitHub", aria: t("githubAria"), Icon: Github },
@@ -26,7 +29,7 @@ export default async function DeveloperLinks({ lib }: { lib: Library }) {
     <section className="mt-8 border-t border-border pt-6" aria-labelledby="developer">
       <ul className="mt-3 flex flex-wrap gap-2">
         {links.map(({ url, label, aria, Icon }) => (
-          <li key={label}>
+          <li key={url}>
             <a
               href={url!.trim()}
               target="_blank"

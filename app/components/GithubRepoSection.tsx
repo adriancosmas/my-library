@@ -78,7 +78,8 @@ export default async function GithubRepoSection({ repos, error, page, sub, param
         <p className="text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
         <>
-          <nav className="mb-6 flex flex-wrap gap-2" aria-label={t("filterAria")}>
+          <nav className="mb-6 flex flex-wrap gap-2" aria-labelledby="repo-filter-label">
+          <span id="repo-filter-label" hidden>{t("filterAria")}</span>
             {[null, ...groups].map((name) => {
               const selected = (sub ?? null) === name;
               return (

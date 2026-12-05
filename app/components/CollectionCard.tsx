@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Collection } from "@/lib/collections";
+import { LocalizedText } from "@/lib/i18n";
 
 const MAX_ICONS = 5;
 
@@ -12,7 +13,7 @@ export default function CollectionCard({ collection: c }: { collection: Collecti
       href={`/collections/${c.slug}`}
       className="flex flex-col gap-6 rounded-md bg-card p-5 transition-colors hover:bg-secondary"
     >
-      <h3 className="text-xl font-semibold leading-tight tracking-tight text-foreground">{c.name}</h3>
+      <h3 className="text-xl font-semibold leading-tight tracking-tight text-foreground"><LocalizedText value={c.name} translations={c.translations} field="name" /></h3>
       <ul className="flex items-center gap-2">
         {shown.map((item) => (
           <li

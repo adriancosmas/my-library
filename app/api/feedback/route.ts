@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
+import { rejectCrossOrigin } from "@/lib/same-origin"
+import { rejectRateLimited } from "@/lib/rate-limit"
 import { getSupabaseClient } from "@/lib/supabaseClient"
-import { getServerT } from "@/lib/i18n-server"
+import { getRequestT } from "@/lib/i18n-server"
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "")
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -14,7 +16,11 @@ const MESSAGES = {
 } as const
 
 export async function POST(req: Request) {
-  const t = await getServerT("feedback", MESSAGES)
+  const forbidden = rejectCrossOrigin(req)
+  if (forbidden) return forbidden
+  const limited = await rejectRateLimited(req, "feedback")
+  if (limited) return limited
+  const t = await getRequestT("feedback", MESSAGES)
   const body = await req.json().catch(() => null)
   if (!body) return NextResponse.json({ error: t("invalidRequest") }, { status: 400 })
 

@@ -5,6 +5,33 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-06
+
+### Added
+- The sitemap lists `/collections`, every collection page and every GitHub repo page.
+- Security headers on every response: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, a framing/base/form `Content-Security-Policy` and `Permissions-Policy`. The `X-Powered-By` header is gone.
+- Per-visitor rate limits on the write API routes, counted in Supabase: 60 clicks a minute, 5 submissions and 5 feedback messages an hour. `/api/view` has no limit, so each page view costs one database call. Over the limit the route answers 429 with `Retry-After`.
+
+### Setup
+- Set a `REVALIDATE_SECRET` env var on Vercel (any long random string). Then fill in the site URL and that secret in `supabase/add_revalidate_webhooks.sql` and run it once in the Supabase SQL editor. Without it, new or edited tools take up to an hour to appear on cached pages.
+- Run `supabase/add_rate_limits.sql` once in the Supabase SQL editor. Until then the API routes skip rate limiting and accept every request.
+
+### Changed
+- The search palette loads its tool list from a cached `/search-index.json` the first time it opens, instead of every page embedding all tools in its HTML (a tool page drops from about 200 KB to about 115 KB).
+- The home page `/` is prerendered and served from the CDN cache too. Home URLs with a filter, search, sort or page parameter (`/?tag=ai`, `/?page=2`, `/?q=…`) are rendered per request as before; other parameters such as `utm_source` or `fbclid` keep the cached page. Adding or editing a tool, tag, collection, highlight, repo or website inspiration in Supabase refreshes every cached page right away, through a database trigger that calls the new `/api/revalidate` route.
+- Tool, tag, repo, collection, feedback and submit pages are prerendered and served from the CDN cache (`s-maxage=3600`) instead of being rendered on every request. The server renders English; the browser then switches to the visitor's language (saved choice, else browser language) and translates the page in place, so a non-English visitor can briefly see English text. Picking a language no longer reloads the page.
+- Collection names and descriptions are translated in the browser too, from the same `translations` column.
+ (`/?page=N`) are their own canonical URL instead of pointing to `/`.
+- `/api/click`, `/api/view`, `/api/submit` and `/api/feedback` reject requests without a same-site `Origin` header (403).
+
+### Removed
+- The `SearchAction` structured data, which Google no longer uses and which made it crawl a literal `/?q={search_term_string}` URL.
+
+### Fixed
+- Unknown URLs return HTTP 404 instead of a 200 page with `noindex` (a "soft 404" to Google). The loading skeleton now only covers the homepage.
+- Tag pages with fewer than 3 tools get `noindex, follow` and are left out of the sitemap. These thin pages showed up in Google Search Console as "Crawled - currently not indexed". They still load for visitors.
+- Old `/tools/<tool-slug>` links now redirect (308) to `/<tool-slug>` as 0.11.0 intended; they returned 404 because `next.config.ts` passed the config to `withRedact` wrapped in an extra object, which also dropped the `images` setting.
+
 ## [0.11.0] - 2026-12-05
 
 ### Changed

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { Suspense, useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
@@ -67,9 +67,29 @@ const itemIdle = "text-muted-foreground hover:bg-secondary hover:text-foreground
 const itemCurrent = "bg-primary text-primary-foreground";
 const railBtn = "flex size-11 items-center justify-center rounded-full transition-all active:scale-90";
 
-export default function Sidebar({ tags = [], osTags = [] }: { tags?: string[]; osTags?: string[] }) {
+type SidebarProps = { tags?: string[]; osTags?: string[] };
+type Params = Pick<URLSearchParams, "get" | "has" | "entries">;
+
+const NO_PARAMS: Params = new URLSearchParams();
+
+function SidebarWithParams(props: SidebarProps) {
+  return <SidebarView {...props} searchParams={useSearchParams()} />;
+}
+
+/**
+ * `useSearchParams` would drop the sidebar from the HTML of static (cached) pages. The
+ * server renders it with no filters instead, and the client swaps in the URL-aware one.
+ */
+export default function Sidebar(props: SidebarProps) {
+  return (
+    <Suspense fallback={<SidebarView {...props} searchParams={NO_PARAMS} />}>
+      <SidebarWithParams {...props} />
+    </Suspense>
+  );
+}
+
+function SidebarView({ tags = [], osTags = [], searchParams }: SidebarProps & { searchParams: Params }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -95,6 +115,8 @@ export default function Sidebar({ tags = [], osTags = [] }: { tags?: string[]; o
 
   // Restore the desktop collapsed state, then enable transitions so it does not animate on load.
   useEffect(() => {
+    // localStorage only exists after hydration, so this one-time read has to happen in an effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     try { setCollapsed(localStorage.getItem("sidebar-collapsed") === "1"); } catch {}
     const id = requestAnimationFrame(() => setAnimate(true));
     return () => cancelAnimationFrame(id);
@@ -122,30 +144,27 @@ export default function Sidebar({ tags = [], osTags = [] }: { tags?: string[]; o
   const activeTag = searchParams.get("tag") || "";
   const isGithubView = searchParams.get("github") === "1";
 
-  const handleGithubClick = useCallback(() => {
+  const handleGithubClick = () => {
     const params = new URLSearchParams();
     const q = searchParams.get("q");
     if (q) params.set("q", q);
     params.set("github", "1");
     router.push(`/?${params.toString()}`);
     setOpen(false);
-  }, [searchParams, router]);
+  };
 
-  const handleTagClick = useCallback(
-    (tag: string) => {
-      const params = new URLSearchParams(Array.from(searchParams.entries()));
-      if (tag === "all") params.delete("tag");
-      else params.set("tag", tag);
-      params.delete("page");
-      params.delete("saved");
-      params.delete("github");
-      params.delete("gpage");
-      params.delete("sub");
-      router.push(`/?${params.toString()}`);
-      setOpen(false);
-    },
-    [searchParams, router]
-  );
+  const handleTagClick = (tag: string) => {
+    const params = new URLSearchParams(Array.from(searchParams.entries()));
+    if (tag === "all") params.delete("tag");
+    else params.set("tag", tag);
+    params.delete("page");
+    params.delete("saved");
+    params.delete("github");
+    params.delete("gpage");
+    params.delete("sub");
+    router.push(`/?${params.toString()}`);
+    setOpen(false);
+  };
 
 
   return (

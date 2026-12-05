@@ -1,37 +1,26 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useLocale, useMessages } from "@/lib/i18n";
-import { LOCALES, LOCALE_COOKIE, LANGUAGE_NAMES, type Locale } from "@/lib/locale";
+import { LOCALES, LANGUAGE_NAMES, type Locale } from "@/lib/locale";
 
 const MESSAGES = {
   language: "Language",
 } as const;
 
-// Module scope: the immutability lint rule rejects document mutation from
-// inside a component body.
-function persistLocale(next: Locale) {
-  document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
-  document.documentElement.setAttribute("lang", next);
-}
-
 /**
  * Two-column grid of language pills, each in its own native name. The current
- * language is filled. Writes the `locale` cookie and refreshes the server tree
- * so <html lang> and server-rendered text follow; LocaleProvider picks up the
- * new messages from the layout.
+ * language is filled. Switching goes through `setLocale` from `Providers`, which
+ * saves the `locale` cookie, updates <html lang> and translates the page in place.
  */
 export default function LanguageSwitcher({ className = "" }: { className?: string }) {
-  const router = useRouter();
-  const { locale } = useLocale();
+  const { locale, setLocale } = useLocale();
   const t = useMessages("languageSwitcher", MESSAGES);
   const current = locale ?? "en";
 
   const pick = (next: Locale) => {
     if (next === current) return;
-    persistLocale(next);
-    router.refresh();
+    setLocale?.(next);
   };
 
   return (

@@ -23,8 +23,8 @@ export default function EmptyState({
 }: {
   variant: Variant
   icon: ReactNode
-  title: string
-  text?: string
+  title: React.ReactNode
+  text?: React.ReactNode
   children?: ReactNode
   className?: string
 }) {

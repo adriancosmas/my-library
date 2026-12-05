@@ -120,7 +120,9 @@ export default async function ToolPage({ params }: Props) {
       </header>
 
       {categories.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-2" aria-label={t("tagsAria")}>
+        <>
+        <span id="tool-tags-label" hidden>{t("tagsAria")}</span>
+        <ul className="mt-2 flex flex-wrap gap-2" aria-labelledby="tool-tags-label">
           {categories.map((t) => (
             <li key={t}>
               <Link
@@ -132,6 +134,7 @@ export default async function ToolPage({ params }: Props) {
             </li>
           ))}
         </ul>
+        </>
       )}
 
       {platforms.length > 0 && (

@@ -1,6 +1,5 @@
 "use client"
 
-import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { Bookmark, ChevronDown, Link2, Search, SearchX, X } from "lucide-react"
 import { useState, useSyncExternalStore } from "react"
@@ -54,18 +53,33 @@ const subscribe = () => () => {}
 
 const repoTags = (r: GithubRepo) => (r.tags?.length ? r.tags : [repoGroup(r)])
 
-export default function LibraryGrid({ libraries, repos = [], websites = [] }: { libraries: Library[]; repos?: GithubRepo[]; websites?: WebsiteInspiration[] }) {
+// `list`, `saved` and `q` come from the page's filters as props: `useSearchParams` would
+// drop the grid from the HTML of the static home page.
+export default function LibraryGrid({
+  libraries,
+  repos = [],
+  websites = [],
+  list,
+  saved: savedParam,
+  q,
+}: {
+  libraries: Library[];
+  repos?: GithubRepo[];
+  websites?: WebsiteInspiration[];
+  list?: string;
+  saved?: string;
+  q?: string;
+}) {
   const t = useMessages("libraryGrid", MESSAGES);
-  const searchParams = useSearchParams()
   const { saved, saveMany } = useSavedTools()
   const mounted = useSyncExternalStore(subscribe, () => true, () => false)
   const [text, setText] = useState("")
   const [kind, setKind] = useState<Kind>("all")
   const [category, setCategory] = useState("")
-  const shareCode = searchParams.get("list")?.trim() || ""
+  const shareCode = list?.trim() || ""
   const inSharedList = shareListMatcher(shareCode)
-  const showSaved = searchParams.get("saved") === "1" || Boolean(shareCode)
-  const query = searchParams.get("q")?.trim()
+  const showSaved = savedParam === "1" || Boolean(shareCode)
+  const query = q?.trim()
   const isShared = Boolean(shareCode)
 
   const savedLibs = !showSaved

@@ -78,6 +78,7 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
             {icon ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
+                alt=""
                 src={icon}
                 width={iconSize}
                 height={iconSize}

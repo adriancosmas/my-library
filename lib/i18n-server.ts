@@ -1,12 +1,14 @@
+import { createElement, type ReactElement } from "react";
 import { cookies, headers } from "next/headers";
-import { type Messages } from "./i18n";
+import { Msg, type Messages } from "./i18n";
 import { isLocale, matchAcceptLanguage, LOCALE_COOKIE, type Locale } from "./locale";
 import { messagesFor } from "./messages";
 
 /**
  * The visitor's language: the `locale` cookie (set by the language switcher)
  * when valid, otherwise the best match for the browser's `Accept-Language`
- * header, otherwise English.
+ * header, otherwise English. Reading it makes a route dynamic, so only route
+ * handlers use it; pages render English and translate on the client.
  */
 export async function getRequestLocale(): Promise<Locale> {
   const saved = (await cookies()).get(LOCALE_COOKIE)?.value;
@@ -15,12 +17,22 @@ export async function getRequestLocale(): Promise<Locale> {
 }
 
 /**
- * Server-side twin of `useMessages` for components and route handlers that
- * run on the server (page text, aria-labels, API error messages). Reads the
- * request locale (see `getRequestLocale`); untranslated keys fall back to English.
- * Same resolution order as the client hook: translated message, then default.
+ * Translator for server components. Each call returns a `<Msg>` element: the
+ * server renders the English default, so the page stays static and cacheable,
+ * and the client swaps in the visitor's language. Use it for visible text; an
+ * attribute that needs translating belongs in a client component.
  */
 export async function getServerT<N extends Messages>(namespace: string, defaults: N) {
+  return function translate(key: keyof N & string, values?: Record<string, string | number>): ReactElement {
+    return createElement(Msg, { ns: namespace, k: key, fallback: defaults[key], values });
+  };
+}
+
+/**
+ * Plain-string translator in the request's language, for route handlers
+ * (API error messages). Untranslated keys fall back to English.
+ */
+export async function getRequestT<N extends Messages>(namespace: string, defaults: N) {
   const locale = await getRequestLocale();
   const provided = messagesFor(locale)[namespace];
   return (key: keyof N & string, values?: Record<string, string | number>) => {

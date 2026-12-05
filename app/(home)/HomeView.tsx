@@ -1,21 +1,19 @@
-import { Hero } from "./components/Hero";
-import { Suspense } from "react";
-import LibraryGrid from "./components/LibraryGrid";
-import HighlightSection from "./components/HighlightSection";
-import CollectionSection from "./components/CollectionSection";
+import { Hero } from "@/app/components/Hero";
+import LibraryGrid from "@/app/components/LibraryGrid";
+import HighlightSection from "@/app/components/HighlightSection";
+import CollectionSection from "@/app/components/CollectionSection";
 import { getCollections } from "@/lib/collections";
-import GithubRepoSection from "./components/GithubRepoSection";
-import WebsiteInspirationSection from "./components/WebsiteInspirationSection";
+import GithubRepoSection from "@/app/components/GithubRepoSection";
+import WebsiteInspirationSection from "@/app/components/WebsiteInspirationSection";
 import { getWebsiteInspirations } from "@/lib/websiteInspirations";
 import { getGithubRepos, GITHUB_FRAMEWORK } from "@/lib/githubRepos";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { SAMPLE_LIBRARIES } from "@/lib/sampleData";
 import { getHighlights } from "@/lib/highlights";
 import { mapLibrary, tagToParam } from "@/lib/libraries";
-import SortSelect from "./components/SortSelect";
-import { ViewSwitch } from "./components/PrefToggles";
-import type { Metadata } from "next";
-import type { Library, LibraryFilters } from "@/lib/types";
+import SortSelect from "@/app/components/SortSelect";
+import { ViewSwitch } from "@/app/components/PrefToggles";
+import type { Library, LibraryFilters, LibraryRow } from "@/lib/types";
 import {
   Pagination,
   PaginationContent,
@@ -26,7 +24,8 @@ import {
   PaginationEllipsis,
 } from "@/components/ui/pagination";
 
-function applySort(q: any, sort?: string) {
+// Any Supabase select builder: all of them expose the same `order`.
+function applySort<Q extends { order: (column: string, options: { ascending: boolean }) => Q }>(q: Q, sort?: string): Q {
   switch (sort) {
     case "oldest": return q.order("created_at", { ascending: true });
     case "name": return q.order("name", { ascending: true });
@@ -35,28 +34,12 @@ function applySort(q: any, sort?: string) {
   }
 }
 
-// Only the bare directory and its plain pages are indexable; filtered, saved and shared views are not.
-export async function generateMetadata({
-  searchParams,
-}: {
-  searchParams?: Promise<LibraryFilters>;
-}): Promise<Metadata> {
-  const f = (await searchParams) || {};
-  const filtered = Boolean(f.q || f.tag || f.saved || f.github || f.sort || f.list || f.framework);
-  return {
-    alternates: { canonical: "/" },
-    ...(filtered ? { robots: { index: false, follow: true } } : {}),
-  };
-}
-
-export default async function Home({
-  searchParams,
-}: {
-  // Next.js 16: searchParams is a Promise
-  searchParams?: Promise<LibraryFilters>;
-}) {
-  const params = await searchParams;
-  const filters = params || {};
+/**
+ * The directory home. `/` renders it with no filters as a cached static page; any
+ * filter, search or page parameter is rewritten by `proxy.ts` to `/browse`, which
+ * renders it per request with the URL's filters.
+ */
+export default async function HomeView({ filters }: { filters: LibraryFilters }) {
   const savedView = filters.saved === "1" || Boolean(filters.list);
   const client = getSupabaseClient();
   const PAGE_SIZE = 15;
@@ -128,7 +111,7 @@ export default async function Home({
             console.warn("Fallback: library_ids by tag failed", ltIdsError.message);
             tagLibIds = [];
           } else {
-            tagLibIds = Array.isArray(ltRows) ? ltRows.map((r: any) => String(r.library_id)) : [];
+            tagLibIds = Array.isArray(ltRows) ? (ltRows as { library_id: string | number }[]).map((r) => String(r.library_id)) : [];
           }
         } else {
           tagLibIds = [];
@@ -161,11 +144,11 @@ export default async function Home({
         console.error("Supabase fallback error", libError.message);
       } else if (libRows) {
         supabaseLoaded = true;
-        const rows = libRows as any[];
+        const rows = libRows as LibraryRow[];
         const libIds = rows.map((r) => r.id).filter(Boolean);
 
         // Fetch tags via relationship from library_tags -> tags
-        let tagsByLib: Record<string, string[]> = {};
+        const tagsByLib: Record<string, string[]> = {};
         if (libIds.length > 0) {
           const { data: ltRows, error: ltError } = await client
             .from("library_tags")
@@ -174,9 +157,9 @@ export default async function Home({
           if (ltError) {
             console.warn("Supabase tags fallback error", ltError.message);
           } else if (ltRows) {
-            for (const row of ltRows as any[]) {
+            for (const row of ltRows as unknown as { library_id: string | number; tags: { name: string } | null }[]) {
               const lid = String(row.library_id);
-              const tagName = row?.tags?.name as string | undefined;
+              const tagName = row.tags?.name;
               if (tagName) {
                 if (!tagsByLib[lid]) tagsByLib[lid] = [];
                 if (!tagsByLib[lid].includes(tagName)) tagsByLib[lid].push(tagName);
@@ -189,7 +172,7 @@ export default async function Home({
       }
     } else if (data) {
       supabaseLoaded = true;
-      libraries = (data as any[]).map((row) => mapLibrary(row));
+      libraries = (data as LibraryRow[]).map((row) => mapLibrary(row));
     }
   }
 
@@ -310,7 +293,7 @@ export default async function Home({
           </div>
         )}
 
-        {!githubView && <Suspense fallback={null}><LibraryGrid libraries={libraries} repos={github?.repos ?? []} websites={inspiration} /></Suspense>}
+        {!githubView && <LibraryGrid libraries={libraries} repos={github?.repos ?? []} websites={inspiration} list={filters.list} saved={filters.saved} q={filters.q} />}
 
         {!savedView && !githubView ? (
         <div className="mt-10">

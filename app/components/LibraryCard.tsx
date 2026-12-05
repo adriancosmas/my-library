@@ -37,7 +37,7 @@ export default function LibraryCard({ lib, from }: { lib: Library; from?: string
 
   return (
     <div data-visited={visited || undefined} style={{ viewTransitionName: `card-${lib.id}` }} className="group relative flex h-full flex-col gap-4 in-data-[view=list]:flex-row in-data-[view=list]:items-center rounded-md bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-secondary">
-      <Link href={`/tools/${lib.slug}${from ? `?from=${from}` : ""}`} className="flex min-w-0 flex-1 flex-col gap-4 after:absolute after:inset-0 after:content-['']">
+      <Link href={`/${lib.slug}${from ? `?from=${from}` : ""}`} className="flex min-w-0 flex-1 flex-col gap-4 after:absolute after:inset-0 after:content-['']">
         <div className="flex items-center gap-3">
           <div className="grid size-10 shrink-0 place-items-center rounded-sm bg-white/10">
             {imgError || !lib.logo_url ? (

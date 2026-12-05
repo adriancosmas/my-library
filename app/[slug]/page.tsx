@@ -46,8 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: `/tools/${lib.slug}` },
-    openGraph: { type: "article", title: shareTitle, description, url: `/tools/${lib.slug}` },
+    alternates: { canonical: `/${lib.slug}` },
+    openGraph: { type: "article", title: shareTitle, description, url: `/${lib.slug}` },
     twitter: { card: "summary_large_image", title: shareTitle, description },
   }
 }
@@ -59,7 +59,7 @@ export default async function ToolPage({ params }: Props) {
   if (!lib) notFound()
 
   const related = getRelated(lib, await getAllLibraries())
-  const url = `${SITE_URL}/tools/${lib.slug}`
+  const url = `${SITE_URL}/${lib.slug}`
   const categories = lib.tags.filter((t) => !isOsTag(t))
   const platforms = lib.tags.filter(isOsTag).toSorted()
 

@@ -77,7 +77,7 @@ export default async function TagPage({ params }: Props) {
         itemListElement: libs.map((l, i) => ({
           "@type": "ListItem",
           position: i + 1,
-          url: `${SITE_URL}/tools/${l.slug}`,
+          url: `${SITE_URL}/${l.slug}`,
           name: l.name,
         })),
       },

@@ -99,7 +99,7 @@ export default function CommandSearch({
         group: t("tools"),
         leading: <ToolLogo src={tool.logo_url} />,
         keywords: [...tool.tags, tool.description],
-        onSelect: () => router.push(`/tools/${tool.slug}`),
+        onSelect: () => router.push(`/${tool.slug}`),
       })),
     ],
     [tools, tags, router, t, tagLabel],

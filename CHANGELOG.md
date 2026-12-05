@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-05
+
+### Changed
+- Tool pages live at `/<tool-slug>` instead of `/tools/<tool-slug>`. Old `/tools/<tool-slug>` links redirect permanently (308) to the new URL, query string included. Canonical URLs, share links and the sitemap use the new path.
+
 ## [0.10.0] - 2026-12-04
 
 ### Added

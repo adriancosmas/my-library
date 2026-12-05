@@ -43,7 +43,7 @@ export async function getCollections(): Promise<Collection[]> {
           .sort((a, b) => a.position - b.position)
           .flatMap((i): CollectionItem[] =>
             i.library
-              ? [{ ...i.library, kind: "tool" as const, href: `/tools/${i.library.slug}` }]
+              ? [{ ...i.library, kind: "tool" as const, href: `/${i.library.slug}` }]
               : i.repo
                 ? [{ ...i.repo, kind: "repo" as const, href: `/repos/${i.repo.slug}` }]
                 : []

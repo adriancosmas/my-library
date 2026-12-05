@@ -50,7 +50,7 @@ export async function Hero() {
               style={{ animationDelay: `${150 + i * 40}ms` }}
             >
               <Link
-                href={`/tools/${lib.slug}`}
+                href={`/${lib.slug}`}
                 title={lib.name}
                 className="group grid aspect-square place-items-center rounded-lg bg-white/10 outline-none transition-transform duration-200 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-primary"
               >

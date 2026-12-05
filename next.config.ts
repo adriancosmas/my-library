@@ -5,7 +5,9 @@ const nextConfig: NextConfig = {
    images: {
     domains: ['favicon.is'],
   },
-  /* config options here */
+  async redirects() {
+    return [{ source: '/tools/:slug', destination: '/:slug', permanent: true }]
+  },
 };
 
 export default withRedact({nextConfig});

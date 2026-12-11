@@ -5,6 +5,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-11
+
+### Fixed
+- Outbound clicks no longer refresh the whole site. The Supabase revalidate trigger on `libraries` fired on every `click_count` update, regenerating every cached page and exhausting Vercel ISR Writes and Fluid Active CPU. The trigger now ignores updates that only change `click_count`.
+
+### Setup
+- Re-run `supabase/add_revalidate_webhooks.sql` in the Supabase SQL editor (with the real site URL and secret filled in) to replace the old `libraries` trigger.
+
 ## [0.12.0] - 2026-12-06
 
 ### Added

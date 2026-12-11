@@ -34,7 +34,7 @@ declare
   t text;
 begin
   foreach t in array array[
-    'libraries', 'library_tags', 'tags',
+    'library_tags', 'tags',
     'collections', 'collection_items',
     'highlights', 'highlight_items',
     'github_repos', 'website_inspirations'
@@ -48,3 +48,19 @@ begin
   end loop;
 end;
 $$;
+
+-- `libraries` is special: every outbound click runs track_click(), which updates click_count.
+-- Refreshing the whole site on each click burns ISR writes and Fluid Active CPU, so insert and
+-- delete refresh as usual, but an update refreshes only when a column other than click_count changed.
+drop trigger if exists revalidate_site on public.libraries;
+drop trigger if exists revalidate_site_update on public.libraries;
+
+create trigger revalidate_site
+  after insert or delete on public.libraries
+  for each statement execute function public.notify_revalidate();
+
+create trigger revalidate_site_update
+  after update on public.libraries
+  for each row
+  when ((to_jsonb(old) - 'click_count') is distinct from (to_jsonb(new) - 'click_count'))
+  execute function public.notify_revalidate();

@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Image from "next/image"
+import LogoImage from "@/app/components/LogoImage"
 import Link from "next/link"
 import { Suspense } from "react"
 import { notFound } from "next/navigation"
@@ -98,11 +98,7 @@ export default async function RepoPage({ params }: Props) {
 
       <header className="-mx-4 mt-4 flex flex-wrap items-center gap-x-3 gap-y-3 bg-background/80 px-4 py-3 backdrop-blur sm:sticky sm:top-14 sm:z-20 sm:-mx-6 sm:gap-x-4 sm:px-6 lg:top-0">
         <div className="grid size-12 shrink-0 sm:size-16 place-items-center overflow-hidden rounded-full bg-secondary">
-          {repo.logo_url ? (
-            <Image src={repo.logo_url} alt="" width={64} height={64} unoptimized />
-          ) : (
-            <span className="text-2xl font-semibold text-foreground">{(owner || repo.name).charAt(0).toUpperCase()}</span>
-          )}
+          <LogoImage src={repo.logo_url} name={owner || repo.name} width={64} height={64} fallbackClassName="text-2xl font-semibold text-foreground" />
         </div>
         <div className="min-w-0 flex-1 basis-[calc(100%-4rem)] sm:basis-0">
           <h1 className="break-words text-balance text-2xl font-bold sm:text-3xl tracking-tight text-foreground">{repo.name}</h1>

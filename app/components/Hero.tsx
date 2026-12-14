@@ -1,4 +1,4 @@
-import Image from "next/image";
+import LogoImage from "./LogoImage";
 import Link from "next/link";
 import { getAllLibraries } from "@/lib/libraries";
 import { getServerT } from "@/lib/i18n-server";
@@ -54,7 +54,7 @@ export async function Hero() {
                 title={lib.name}
                 className="group grid aspect-square place-items-center rounded-lg bg-white/10 outline-none transition-transform duration-200 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Image src={lib.logo_url!} alt={lib.name} width={36} height={36} unoptimized className="size-9 object-contain" />
+                <LogoImage src={lib.logo_url} alt={lib.name} name={lib.name} width={36} height={36} className="size-9 object-contain" fallbackClassName="text-lg font-semibold text-foreground" />
               </Link>
             </li>
           ))}

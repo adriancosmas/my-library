@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-14
+
+### Fixed
+- Tool, repo and collection logos fall back to the name's first letter when the image is missing or fails to load, on the tool page, repo page, collection cards, highlights and the home hero.
+
 ## [0.12.1] - 2026-12-11
 
 ### Fixed

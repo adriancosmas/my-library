@@ -1,4 +1,4 @@
-import Image from "next/image";
+import LogoImage from "./LogoImage";
 import Link from "next/link";
 import type { Collection } from "@/lib/collections";
 import { LocalizedText } from "@/lib/i18n";
@@ -20,13 +20,14 @@ export default function CollectionCard({ collection: c }: { collection: Collecti
             key={item.id}
             className="relative aspect-square min-w-0 flex-1 overflow-hidden rounded-md bg-white/10"
           >
-            {item.logo_url ? (
-              <Image src={item.logo_url} alt="" fill sizes="(min-width: 640px) 80px, 20vw" className="object-contain p-[18%]" unoptimized />
-            ) : (
-              <span className="grid size-full place-items-center text-xl font-semibold text-foreground">
-                {item.name.charAt(0).toUpperCase()}
-              </span>
-            )}
+            <LogoImage
+              src={item.logo_url}
+              name={item.name}
+              fill
+              sizes="(min-width: 640px) 80px, 20vw"
+              className="object-contain p-[18%]"
+              fallbackClassName="grid size-full place-items-center text-xl font-semibold text-foreground"
+            />
           </li>
         ))}
         {extra > 0 ? <li className="shrink-0 text-lg font-medium tabular-nums text-muted-foreground">+{extra}</li> : null}

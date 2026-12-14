@@ -1,5 +1,6 @@
 import type { Highlight } from "@/lib/types";
 import Image from "next/image";
+import LogoImage from "./LogoImage";
 import { withRef } from "@/lib/utils";
 import { getServerT } from "@/lib/i18n-server";
 
@@ -54,17 +55,15 @@ export default async function HighlightSection({ highlights }: { highlights: Hig
                     />
                   </div>
                   <div className="flex items-center gap-3 p-4">
-                    {lib.logo_url ? (
-                      <div className="grid size-10 shrink-0 place-items-center rounded-sm bg-white">
-                        <Image
-                          src={lib.logo_url}
-                          alt=""
-                          width={28}
-                          height={28}
-                          unoptimized
-                        />
-                      </div>
-                    ) : null}
+                    <div className="grid size-10 shrink-0 place-items-center rounded-sm bg-white">
+                      <LogoImage
+                        src={lib.logo_url}
+                        name={lib.name}
+                        width={28}
+                        height={28}
+                        fallbackClassName="text-base font-semibold text-black"
+                      />
+                    </div>
                     <div className="flex flex-col">
                       <span className="text-sm font-medium text-foreground">
                         {lib.name}

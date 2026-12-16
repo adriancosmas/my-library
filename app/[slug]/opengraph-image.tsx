@@ -1,47 +1,13 @@
 import { ImageResponse } from "next/og"
 import { getLibraryBySlug } from "@/lib/libraries"
 import { isOsTag } from "@/lib/os"
-import { SITE_BRAND, SITE_URL } from "@/lib/site"
+import { SITE_BRAND } from "@/lib/site"
+import { iconCandidates, loadFirstIcon, titleFontSize } from "@/lib/ogImage"
 
 export const alt = "Tool preview"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 export const revalidate = 3600
-
-// Satori renders only these raster/vector formats; ICO and WebP would break the image.
-const SUPPORTED_ICON_TYPES = ["image/png", "image/jpeg", "image/gif", "image/svg+xml"]
-
-// Returns the icon as a data URL, or null so the card still renders without it.
-async function loadIcon(src: string): Promise<string | null> {
-  try {
-    const res = await fetch(src, { signal: AbortSignal.timeout(4000) })
-    if (!res.ok) return null
-    const type = (res.headers.get("content-type") ?? "").split(";")[0].trim()
-    if (!SUPPORTED_ICON_TYPES.includes(type)) return null
-    const buf = Buffer.from(await res.arrayBuffer())
-    return `data:${type};base64,${buf.toString("base64")}`
-  } catch {
-    return null
-  }
-}
-
-function iconCandidates(logoUrl?: string, websiteUrl?: string): string[] {
-  const out: string[] = []
-  if (logoUrl) out.push(logoUrl.startsWith("http") ? logoUrl : `${SITE_URL}${logoUrl.startsWith("/") ? "" : "/"}${logoUrl}`)
-  if (websiteUrl) {
-    try {
-      out.push(`https://www.google.com/s2/favicons?domain=${new URL(websiteUrl).hostname}&sz=128`)
-    } catch {}
-  }
-  return out
-}
-
-// Long names get a smaller font so they fit in three lines.
-function titleFontSize(name: string): number {
-  if (name.length <= 24) return 88
-  if (name.length <= 48) return 68
-  return 56
-}
 
 export default async function OgImage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -49,11 +15,7 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
   const name = lib?.name ?? "Tool"
   const description = lib?.description ?? ""
 
-  let icon: string | null = null
-  for (const src of iconCandidates(lib?.logo_url, lib?.website_url)) {
-    icon = await loadIcon(src)
-    if (icon) break
-  }
+  const icon = await loadFirstIcon(iconCandidates(lib?.logo_url, lib?.website_url))
 
   const fontSize = titleFontSize(name)
   const iconSize = Math.round(fontSize * 1.1)

@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-16
+
+### Added
+- Collection pages have their own Open Graph image: name, description and the logos of the first items. Collection links also share the collection's own title and description instead of the site's.
+
 ## [0.12.2] - 2026-12-14
 
 ### Fixed

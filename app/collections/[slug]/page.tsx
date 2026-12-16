@@ -11,6 +11,7 @@ import { getCollectionBySlug, getCollectionSlugs } from "@/lib/collections"
 import { getLibrariesByIds } from "@/lib/libraries"
 import { getGithubRepos } from "@/lib/githubRepos"
 import { getServerT } from "@/lib/i18n-server"
+import { SITE_BRAND } from "@/lib/site"
 
 export const revalidate = 3600
 
@@ -28,7 +29,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const c = await getCollectionBySlug(slug)
   if (!c) return { title: "Collection not found", robots: { index: false } }
-  return { title: `${c.name} collection`, alternates: { canonical: `/collections/${slug}` } }
+  const title = `${c.name} collection`
+  const description = c.description || `${c.name}, a collection of tools on ${SITE_BRAND}.`
+  // The root layout's title template only reaches <title>, so share titles add the brand here.
+  const shareTitle = `${title} | ${SITE_BRAND}`
+  return {
+    title,
+    description,
+    alternates: { canonical: `/collections/${slug}` },
+    openGraph: { type: "website", title: shareTitle, description, url: `/collections/${slug}` },
+    twitter: { card: "summary_large_image", title: shareTitle, description },
+  }
 }
 
 export default async function CollectionPage({ params }: Props) {

@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+- Upgrade Next.js 16.0.10 to 16.4.5 and refresh transitive dependencies (cross-spawn, brace-expansion, minimatch, picomatch, ws, zod, sharp and others) to clear all known `npm audit` advisories, including Next.js image-optimizer RCE and middleware bypass issues.
+
 ## [0.13.0] - 2026-12-16
 
 ### Added
